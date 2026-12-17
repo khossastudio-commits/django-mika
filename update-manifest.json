@@ -1,7 +1,7 @@
 {
- "version": "2.0.77",
- "generatedAt": "2026-12-17T11:13:47Z",
- "changelogPt": "Skills e prompts da versão 2.0.77: actualizações dentro do app.",
+ "version": "2.0.78",
+ "generatedAt": "2026-12-17T17:16:46Z",
+ "changelogPt": "Nova skill Memória: o Django Mika guarda, recupera, corrige e esquece memórias entre conversas.",
  "files": [
   {
    "path": "prompts/README.md",
@@ -101,8 +101,8 @@
   },
   {
    "path": "prompts/capabilities/sandbox.md",
-   "sha256": "b0fa9bd4f3e593a5be930d74e7e935f7c8ea2eece668895267094b46a23ddb5e",
-   "size": 5012,
+   "sha256": "3ed47d4dd02f258e8074ce734d651cf67848e38dfc43e42c5268de1b7063fbd3",
+   "size": 5457,
    "kind": "prompt"
   },
   {
@@ -563,8 +563,8 @@
   },
   {
    "path": "prompts/tools/edit_file.md",
-   "sha256": "842f84df1146bcd9339f427614899d27af1a043fc77789da2fd87fb142011ede",
-   "size": 545,
+   "sha256": "ccd892098bbf5eadbaebe046614b3c856435eaef0397fc5f6679838325fec7e0",
+   "size": 688,
    "kind": "prompt"
   },
   {
@@ -1079,8 +1079,8 @@
   },
   {
    "path": "prompts/tools/run_command.md",
-   "sha256": "60ec25076aaf9776d501e25d43a34b6ca93fa40057a1514d9e54890dc5f4b007",
-   "size": 930,
+   "sha256": "66dcda0b76c19095fa27e06edaa9b367fd7162f1390a1baa615b6dc278c34653",
+   "size": 1203,
    "kind": "prompt"
   },
   {
@@ -1127,8 +1127,8 @@
   },
   {
    "path": "prompts/tools/share_file.md",
-   "sha256": "f5c27ee0e11abaa7f304afb216bf30dfa12c0069c312ab3e091f3ad467cf08d3",
-   "size": 821,
+   "sha256": "a6679d2b1f1e5ba4f81911f4ae63b7827583015bbce78e5e60472e55be3149fc",
+   "size": 1018,
    "kind": "prompt"
   },
   {
@@ -1367,8 +1367,8 @@
   },
   {
    "path": "prompts/tools/write_file.md",
-   "sha256": "c1c273c1c041e13e0143a82952b2c51726f7ebbe3d3dec02e5a72578fde12677",
-   "size": 446,
+   "sha256": "0f9d069f9ad02f794cf8a7eaa19362a0d4d7bb527348ce86885335e4106d7fd1",
+   "size": 580,
    "kind": "prompt"
   },
   {
@@ -1417,6 +1417,12 @@
    "path": "skills/info-research/SKILL.md",
    "sha256": "75f1bd627136a4e022625f7701fef19f07665b0b52718e0f524997cbf61129c2",
    "size": 2841,
+   "kind": "skill"
+  },
+  {
+   "path": "skills/memoria/SKILL.md",
+   "sha256": "f449dd24fd0cc278f52fcda403724081d7fe0544bac36f44e19abef5362f624c",
+   "size": 3623,
    "kind": "skill"
   },
   {
