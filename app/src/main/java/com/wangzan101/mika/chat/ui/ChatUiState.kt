@@ -204,7 +204,10 @@ data class PendingAttachment(
     val photo: Boolean = AttachmentMessage.isPhoto(name),
     val workspaceConversationId: String? = null,
     val workspacePath: String? = null,
-)
+) {
+    /** 按扩展名认视频:待发区画封面小方块,发送和普通文件一样复制进工作区。 */
+    val video: Boolean get() = com.wangzan101.mika.ui.viewer.FileMimes.isVideo(name)
+}
 
 enum class PipMode { Running, NeedsYou, Done }
 

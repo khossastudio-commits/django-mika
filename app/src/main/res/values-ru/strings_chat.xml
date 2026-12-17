@@ -198,7 +198,7 @@
     <string name="attach_files">Файлы</string>
     <string name="attach_recent">Недавние фото</string>
     <string name="attach_recent_partial">Фото, к которым вы дали доступ Mika</string>
-    <string name="attach_all">Все фото</string>
+    <string name="attach_all">Все фото и видео</string>
     <string name="attach_more">Ещё</string>
     <string name="attach_change">Изменить доступ</string>
     <string name="attach_no_photos">Фото пока нет</string>
@@ -337,6 +337,8 @@
     <string name="chat_example_share">Поделись ссылкой на проект Mika https://github.com/wangzan101/mika с другом и расскажи, что он умеет управлять телефоном.</string>
     <string name="chat_video">Видео</string>
     <string name="chat_video_play">Воспроизвести</string>
+    <string name="chat_file_save_downloads">Сохранить в «Загрузки»</string>
+    <string name="chat_file_save_denied">Нет разрешения — файл не сохранён</string>
     <string name="chat_editing_message">Редактирование сообщения</string>
     <string name="chat_edit_cancel">Отменить редактирование</string>
     <string name="chat_edit_save_title">Сохранить изменённое сообщение</string>

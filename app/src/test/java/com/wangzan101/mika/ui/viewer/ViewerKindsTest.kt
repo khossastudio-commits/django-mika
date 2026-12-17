@@ -40,4 +40,18 @@ class ViewerKindsTest {
         assertNull(ViewerKinds.of("image/svg+xml", "logo.svg"))
         assertNull(ViewerKinds.of(null, "slides.pptx"))
     }
+
+    // 分享、存到手机、外部入口按扩展名认 MIME 和大类
+    @Test fun fileMimesByExtension() {
+        assertEquals("application/pdf", FileMimes.of("conversa.PDF"))
+        assertEquals("video/mp4", FileMimes.of("clip.mp4"))
+        assertEquals("application/vnd.android.package-archive", FileMimes.of("app.apk"))
+        assertNull(FileMimes.of("noextension"))
+        assertNull(FileMimes.of("archive.unknownext"))
+        assertEquals("image", FileMimes.kind("foto.jpg"))
+        assertEquals("video", FileMimes.kind("clip.mkv"))
+        assertEquals("audio", FileMimes.kind("voz.mp3"))
+        assertEquals("file", FileMimes.kind("relatorio.pdf"))
+        assertEquals("file", FileMimes.kind("sem-extensao"))
+    }
 }

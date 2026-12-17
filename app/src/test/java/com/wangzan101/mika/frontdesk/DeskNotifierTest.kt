@@ -147,15 +147,33 @@ class DeskNotifierTest {
         assertEquals(store.records("c2").last().second, store.records("p").last().second)
     }
 
-    // 任务最近一轮没有导出文件时汇报行不带文件:更早一轮导出的不算。
-    @Test fun reportRowHasNoFilesWhenTheLatestTurnExportedNone() = runBlocking {
+    // 一件任务分几轮做完:汇报行汇总各轮导出的文件,不只最后一轮(最后一轮没导出时,前几轮的照样带上)。
+    @Test fun reportRowAggregatesFilesFromEveryTurn() = runBlocking {
         val store = ConversationStore(tmp.newFolder())
         store.append("c1", Turn("导出账单", "导出好了", "succeeded"), listOf(SharedFile("a.xlsx", 1, "Download/Mika/a.xlsx", "content://x")))
         store.append("c1", Turn("账单一共几笔?", "12 笔", "succeeded"))
         DeskNotifier(store) { }.record("p", DeskReport(DeskEvent.Succeeded("c1", "12 笔"), "数账单"))
         val (turn, files) = store.records("p").last()
         assertEquals("12 笔", turn.outcome)
-        assertTrue(files.toString(), files.isEmpty())
+        assertEquals(listOf("a.xlsx"), files.map { it.name })
+    }
+
+    // 各轮的图、视频、音频都汇总进汇报行,同一个东西出现两次只留一份。
+    @Test fun reportRowAggregatesMediaAndAudiosWithDedupe() = runBlocking {
+        val store = ConversationStore(tmp.newFolder())
+        val photo = GeneratedPhoto("/workspace/out/image/poster.png", 1024, 1536)
+        val audio = com.wangzan101.mika.core.agent.GeneratedAudio("/workspace/out/audio/voz.mp3", 3000)
+        store.append("c1", Turn("画海报", "好了", "succeeded", photos = listOf(photo), audios = listOf(audio)),
+            listOf(SharedFile("a.pdf", 1, "Download/Mika/a.pdf", "content://a")))
+        store.append("c1", Turn("再做段视频和配音", "好了", "succeeded",
+            photos = listOf(photo), videos = listOf(GeneratedVideo("/workspace/out/video/clip.mp4", 5000)), audios = listOf(audio)),
+            listOf(SharedFile("a.pdf", 1, "Download/Mika/a.pdf", "content://a"), SharedFile("b.pdf", 2, "Download/Mika/b.pdf", "content://b")))
+        DeskNotifier(store) { }.record("p", DeskReport(DeskEvent.Succeeded("c1", "好了"), "做海报"))
+        val (turn, files) = store.records("p").last()
+        assertEquals(listOf("a.pdf", "b.pdf"), files.map { it.name })
+        assertEquals(listOf(photo), turn.photos)
+        assertEquals(listOf("/workspace/out/video/clip.mp4"), turn.videos.map { it.path })
+        assertEquals(listOf(audio), turn.audios)
     }
 
     // 页面不在时写回的汇报行也带上这件任务最近一轮存的小应用、写进小应用的几批(小应用卡片和「已记进…」那一行)

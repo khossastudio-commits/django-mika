@@ -168,7 +168,7 @@
     <string name="attach_files">Berkas</string>
     <string name="attach_recent">Foto terbaru</string>
     <string name="attach_recent_partial">Foto yang Anda izinkan diakses Mika</string>
-    <string name="attach_all">Semua foto</string>
+    <string name="attach_all">Semua foto &amp; video</string>
     <string name="attach_more">Lainnya</string>
     <string name="attach_change">Ubah akses</string>
     <string name="attach_no_photos">Belum ada foto</string>
@@ -298,6 +298,8 @@
     <string name="chat_example_share">Bagikan tautan proyek Mika https://github.com/wangzan101/mika ke seorang teman, dan bilang Mika bisa mengoperasikan ponsel untuknya.</string>
     <string name="chat_video">Video</string>
     <string name="chat_video_play">Putar</string>
+    <string name="chat_file_save_downloads">Simpan ke Unduhan</string>
+    <string name="chat_file_save_denied">Izin ditolak — berkas tidak disimpan</string>
     <string name="chat_editing_message">Mengedit pesan</string>
     <string name="chat_edit_cancel">Batalkan pengeditan</string>
     <string name="chat_edit_save_title">Simpan pesan yang diedit</string>

@@ -134,6 +134,23 @@ object AttachFiles {
         }
     }
 
+    /**
+     * 核实回复里提到的文件候选([outputRefsParsed])真的在对话 [conversationId] 的工作区里:
+     * 原路径经文件闸门打开确认(顺带拿到大小),不在的按文件名在工作区里找(裸文件名、写错层级)。
+     * 核实不到的丢弃,界面只画核实到的卡片。在后台线程读盘。
+     */
+    suspend fun resolveOutputRefs(
+        context: Context, conversationId: String, candidates: AttachmentMessage.Parsed,
+    ): AttachmentMessage.Parsed = withContext(Dispatchers.IO) {
+        val dirs = SandboxDirs(context)
+        val root = dirs.workspace(WorkspaceResolver.resolveFor(context, conversationId))
+        fun stat(rel: String): Long? =
+            runCatching { dirs.gate.openRead(root, rel).use { it.size } }.getOrNull()
+        verifiedOutputRefs(candidates, ::stat) {
+            workspaceFileIndex { rel -> runCatching { dirs.gate.list(root, rel) }.getOrNull() }
+        }
+    }
+
     suspend fun openSent(context: Context, conversationId: String, path: String): Boolean {
         val rel = relative(path) ?: return false
         val name = path.substringAfterLast('/')

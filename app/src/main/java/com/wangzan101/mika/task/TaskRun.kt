@@ -473,6 +473,13 @@ class TaskRun(
     @Volatile var usedGroups: List<String> = emptyList()
         private set
 
+    /**
+     * Snapshot do workspace no início da tarefa para a auto-entrega de ficheiros gerados
+     * (ver AutoDeliverFiles.kt); null = sem snapshot (convidado ou scan falhou), sem auto-entrega.
+     */
+    @Volatile internal var workspaceSnapshot: Map<String, com.wangzan101.mika.core.cap.sandbox.AutoDeliver.Entry>? = null
+    @Volatile internal var autoDeliverDone = false
+
     fun joinedSteers(): List<String> = steerCoordinator.joinedSteers()
 
     /** 和 [joinedSteers] 一一对应:每句插话打断的那段回复,没打断的是空串。 */
@@ -791,6 +798,9 @@ class TaskRun(
             // 前一个任务替这个拿着的那份,自己的拿上了就放开
             wakeHandoff?.release()
             wakeHandoff = null
+            // Antes de qualquer ferramenta correr: fotografia do workspace para, no fim,
+            // auto-entregar entregáveis gerados que o modelo não partilhou (AutoDeliverFiles.kt)
+            snapshotWorkspaceForAutoDeliver()
             // 每次启动（UI、定时、渠道都一样）重读所属对话（前台派出的子对话跟着前台对话）；此后整次运行只用这一份不可变路由。
             val (choice, effort) = withContext(Dispatchers.IO) {
                 runCatching {

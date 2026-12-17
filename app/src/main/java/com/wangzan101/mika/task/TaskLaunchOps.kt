@@ -275,6 +275,10 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
         // 要补写交代的(停下有交代可写、没办成):收尾前登记,前台收到终态时就知道还有交代要来
         val failNote = end is TaskState.Failed && !run.conditionCheck && run.runId.value != null
         if (stopRunId != null || failNote) taskState._closing.update { it + run.conversationId }
+        // Auto-entrega: ficheiros gerados no workspace que o modelo não partilhou entram
+        // em sharedFiles antes do fim MCP e do recordTurn (sucesso, falha e cancelamento).
+        // Verificação de condição com sucesso não grava turno: nada a entregar aí.
+        if (!run.conditionCheck || end !is TaskState.Succeeded) run.autoDeliverGeneratedFiles()
         run.mcpExternalId?.let { (application as com.wangzan101.mika.MikaApp).remoteTasks.ended(it, end, run.steers.value, run.runId.value, run.sharedFiles.value) }
         run.end(end)
         if (!run.conditionCheck) recordTurn(store, run, end, run.runId.value, run.sharedFiles.value, run.audios.value, run.photos.value, run.videos.value, run.joinedSteers(), run.usedGroups, run.joinedInterrupted(), run.joinedFinished())
@@ -287,7 +291,7 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
                 run.triggerThreadId.orEmpty(), outcome)
             if (outcome is ConditionOutcome.Error) {
                 val failure = TaskState.Failed(tr(R.string.task_check_unfinished, outcome.reason), FailKind.Environment)
-                recordTurn(store, run, failure, run.runId.value, audios = run.audios.value, videos = run.videos.value)
+                recordTurn(store, run, failure, run.runId.value, run.sharedFiles.value, audios = run.audios.value, photos = run.photos.value, videos = run.videos.value)
                 runCatching { notifyResult(run, prepareResult(run, failure, RunDeliveryIds.condition(run.key))) }
                     .onFailure { MikaLog.w(TAG, "condition failure notification failed", it) }
             }

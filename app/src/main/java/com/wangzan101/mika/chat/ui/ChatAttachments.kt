@@ -52,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -198,7 +199,8 @@ internal fun rememberAttachLaunchers(
     val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         onPicked(uris.map { it.toString() })
     }
-    val openAlbum = { album.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    // 相册里照片和视频都能选:视频和普通文件一样复制进工作区,模型按附件路径拿到
+    val openAlbum = { album.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) }
     return AttachLaunchers(
         camera = {
             when {
@@ -312,10 +314,19 @@ internal fun PendingTray(
                 }
             }
             Box {
-                if (a.photo) {
+                if (a.photo || a.video) {
                     val thumb = rememberAttachImage(workspaceImage ?: AttachImage.Picked(a.uri), TRAY_PX)
-                    Box(Modifier.testTag("tray-photo").size(58.dp).clip(ChipShape).background(c.fill).then(openModifier)) {
+                    Box(
+                        Modifier.testTag(if (a.video) "tray-video" else "tray-photo").size(58.dp).clip(ChipShape)
+                            .background(c.fill).then(openModifier),
+                        contentAlignment = Alignment.Center,
+                    ) {
                         thumb?.let { Image(it, a.name, Modifier.matchParentSize(), contentScale = ContentScale.Crop) }
+                        if (a.video) {
+                            Box(Modifier.size(22.dp).background(Color.Black.copy(alpha = 0.45f), CircleShape), contentAlignment = Alignment.Center) {
+                                Icon(MikaIcons.Play, null, Modifier.size(12.dp), tint = Color.White)
+                            }
+                        }
                     }
                 } else {
                     Row(
@@ -355,6 +366,7 @@ internal fun PendingTray(
 internal fun SentAttachments(parsed: AttachmentMessage.Parsed, conversationId: String?, maxWidth: Dp, onOpen: (AttachmentMessage.Item) -> Unit) {
     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (parsed.photos.isNotEmpty()) SentPhotos(parsed.photos, conversationId, maxWidth, onOpen)
+        for (v in parsed.videos) SentVideoCard(v, conversationId, maxWidth) { onOpen(v) }
         for (f in parsed.files) {
             SentFileCard(f, maxWidth) { onOpen(f) }
             if (conversationId != null && f.name.endsWith(".mikaapp", ignoreCase = true)) ImportMiniApp(conversationId, f)
@@ -389,14 +401,70 @@ private fun ImportMiniApp(conversationId: String, f: AttachmentMessage.Item) {
     )
 }
 
-/** 回答里模型产出的 `/workspace/...` 引用:照片排格子、文件画卡片,和回答一起左对齐。 */
+/**
+ * 回答里提到的文件(Markdown 链接、正文裸写的 `/workspace/...` 路径、裸文件名如 `conversa.pdf`):
+ * 照片排格子、视频画带封面的卡片、其余文件画卡片,和回答一起左对齐。
+ * 先在后台核实文件真的在对话 [conversationId] 的工作区里([AttachFiles.resolveOutputRefs]),
+ * 核实到才画,核实不到(模型写错、文件已删)不画幽灵卡片;没有对话编号时无从核实,也不画。
+ */
 @Composable
 internal fun OutputRefs(answer: String, conversationId: String?, onOpen: (AttachmentMessage.Item) -> Unit) {
-    val parsed = remember(answer) { outputRefsParsed(answer) }
-    if (!parsed.hasAttachments) return
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (parsed.photos.isNotEmpty()) SentPhotos(parsed.photos, conversationId, OutputRefMaxWidth, onOpen)
-        for (f in parsed.files) SentFileCard(f, OutputRefMaxWidth) { onOpen(f) }
+    val candidates = remember(answer) { outputRefsParsed(answer) }
+    if (!candidates.hasAttachments || conversationId == null) return
+    val context = LocalContext.current
+    val parsed by produceState<AttachmentMessage.Parsed?>(null, answer, conversationId) {
+        value = try { AttachFiles.resolveOutputRefs(context, conversationId, candidates) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
+    }
+    val verified = parsed ?: return
+    if (!verified.hasAttachments) return
+    Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (verified.photos.isNotEmpty()) SentPhotos(verified.photos, conversationId, OutputRefMaxWidth, onOpen)
+        for (v in verified.videos) SentVideoCard(v, conversationId, OutputRefMaxWidth) { onOpen(v) }
+        for (f in verified.files) SentFileCard(f, OutputRefMaxWidth) { onOpen(f) }
+    }
+}
+
+/**
+ * 工作区里一段视频的卡片:首帧封面、名字、大小和播放;点开用系统播放器播
+ * (经 [com.wangzan101.mika.media.ChatMedia.playWorkspaceVideo] 中转,不开放工作区本身),
+ * 没有对话编号或拿不到播放器时退回 [onClick](调用方按普通附件打开)。
+ */
+@Composable
+private fun SentVideoCard(v: AttachmentMessage.Item, conversationId: String?, maxWidth: Dp, onClick: () -> Unit) {
+    val c = MikaTheme.colors
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val media = (context.applicationContext as? com.wangzan101.mika.MikaApp)?.chatMedia
+    val poster by produceState<android.graphics.Bitmap?>(null, v.path, conversationId) {
+        value = if (media != null && conversationId != null) try { media.videoPoster(conversationId, v.path) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null } else null
+    }
+    Row(
+        Modifier.testTag("sent-video").widthIn(min = minOf(220.dp, maxWidth), max = maxWidth).cardSurface(c, FileCardShape).clip(FileCardShape)
+            .clickable(onClickLabel = stringResource(R.string.chat_video_play), role = Role.Button) {
+                if (media != null && conversationId != null) scope.launch { media.playWorkspaceVideo(conversationId, v.path) }
+                else onClick()
+            }
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(
+            Modifier.size(64.dp, 40.dp).background(c.neutralSoft, FileCardShape).clip(FileCardShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            val frame = poster
+            if (frame != null) Image(frame.asImageBitmap(), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+            Box(Modifier.size(22.dp).background(Color.Black.copy(alpha = 0.45f), CircleShape), contentAlignment = Alignment.Center) {
+                Icon(MikaIcons.Play, null, Modifier.size(12.dp), tint = Color.White)
+            }
+        }
+        Column(Modifier.weight(1f, fill = false)) {
+            Text(v.name, style = FileCardName, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                listOf(v.size, stringResource(R.string.chat_video_play)).filter { it.isNotEmpty() }.joinToString(" · "),
+                style = ChipMeta, color = c.ink3, maxLines = 1,
+            )
+        }
     }
 }
 

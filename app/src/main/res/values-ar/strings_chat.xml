@@ -218,7 +218,7 @@
     <string name="attach_files">الملفات</string>
     <string name="attach_recent">الصور الأخيرة</string>
     <string name="attach_recent_partial">الصور التي سمحت لـ Mika بالوصول إليها</string>
-    <string name="attach_all">كل الصور</string>
+    <string name="attach_all">كل الصور ومقاطع الفيديو</string>
     <string name="attach_more">المزيد</string>
     <string name="attach_change">تغيير إمكانية الوصول</string>
     <string name="attach_no_photos">لا توجد صور بعد</string>
@@ -363,6 +363,8 @@
     <string name="chat_example_share">شارك رابط مشروع Mika https://github.com/wangzan101/mika مع صديق، وأخبره أنه يستطيع تشغيل الهاتف نيابةً عنه.</string>
     <string name="chat_video">فيديو</string>
     <string name="chat_video_play">تشغيل</string>
+    <string name="chat_file_save_downloads">حفظ في التنزيلات</string>
+    <string name="chat_file_save_denied">تم رفض الإذن — لم يتم حفظ الملف</string>
     <string name="chat_editing_message">جارٍ تعديل الرسالة</string>
     <string name="chat_edit_cancel">إلغاء التعديل</string>
     <string name="chat_edit_save_title">حفظ الرسالة المعدّلة</string>

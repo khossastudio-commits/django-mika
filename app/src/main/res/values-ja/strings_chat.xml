@@ -168,7 +168,7 @@
     <string name="attach_files">ファイル</string>
     <string name="attach_recent">最近の写真</string>
     <string name="attach_recent_partial">Mika にアクセスを許可した写真</string>
-    <string name="attach_all">すべての写真</string>
+    <string name="attach_all">すべての写真と動画</string>
     <string name="attach_more">その他</string>
     <string name="attach_change">アクセスを変更</string>
     <string name="attach_no_photos">写真はまだありません</string>
@@ -298,6 +298,8 @@
     <string name="chat_example_share">Mika のプロジェクトリンク https://github.com/wangzan101/mika を友だちにシェアして、スマホを代わりに操作してくれると伝えて</string>
     <string name="chat_video">動画</string>
     <string name="chat_video_play">再生</string>
+    <string name="chat_file_save_downloads">ダウンロードに保存</string>
+    <string name="chat_file_save_denied">権限が許可されなかったため、保存できませんでした</string>
     <string name="chat_editing_message">メッセージを編集中</string>
     <string name="chat_edit_cancel">編集をキャンセル</string>
     <string name="chat_edit_save_title">編集したメッセージを保存</string>

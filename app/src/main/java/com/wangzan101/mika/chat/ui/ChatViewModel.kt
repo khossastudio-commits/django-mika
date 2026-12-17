@@ -240,9 +240,9 @@ class ChatViewModel(
 
     fun stopSpeaking() = stopVoice()
 
-    /** 播放这一轮生成的一段音频;没有对话编号时不做。 */
-    fun playAudio(path: String) {
-        val id = _ui.value.conversationId ?: return
+    /** 播放这一轮生成的一段音频;文件在 [owner] 那条对话(前台汇报时是任务子会话)的工作区,null 为当前对话。 */
+    fun playAudio(path: String, owner: String? = null) {
+        val id = owner ?: _ui.value.conversationId ?: return
         scope.launch { playAudio(id, path) }
     }
 

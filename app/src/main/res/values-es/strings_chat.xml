@@ -188,7 +188,7 @@
     <string name="attach_files">Archivos</string>
     <string name="attach_recent">Fotos recientes</string>
     <string name="attach_recent_partial">Fotos a las que dejaste acceder a Mika</string>
-    <string name="attach_all">Todas las fotos</string>
+    <string name="attach_all">Todas las fotos y vídeos</string>
     <string name="attach_more">Más</string>
     <string name="attach_change">Cambiar el acceso</string>
     <string name="attach_no_photos">Aún no hay fotos</string>
@@ -324,6 +324,8 @@
     <string name="chat_example_share">Comparte el enlace del proyecto Mika https://github.com/wangzan101/mika con un amigo y cuéntale que puede manejar el teléfono por él.</string>
     <string name="chat_video">Vídeo</string>
     <string name="chat_video_play">Reproducir</string>
+    <string name="chat_file_save_downloads">Guardar en Descargas</string>
+    <string name="chat_file_save_denied">Permiso denegado: el archivo no se guardó</string>
     <string name="chat_editing_message">Editando mensaje</string>
     <string name="chat_edit_cancel">Cancelar edición</string>
     <string name="chat_edit_save_title">Guardar mensaje editado</string>

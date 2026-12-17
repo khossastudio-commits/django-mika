@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,8 +62,10 @@ internal fun LazyListScope.deskExchange(
     // 汇报那一行带着后台任务这一轮生成的图和视频(记在汇报那一轮里):和普通一轮一样出照片格子、视频卡片;
     // 文件在任务子会话的工作区里,按它去读;回话正文里已经引用了的(上面已画出)不再画一遍
     val owner = ex.deskRef ?: conversationId
+    val audios = ex.deskAudios
     val photos = ex.deskPhotos
     val videos = ex.deskVideos
+    if (audios.isNotEmpty()) item("au$index") { GeneratedAudioCards(audios, vm, owner) }
     if (photos.isNotEmpty()) item("p$index") {
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) { GeneratedPhotos(photos, owner, 292.dp) }
     }
@@ -101,7 +102,7 @@ private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduce
             text.isNotBlank() -> AnswerArea(key, text, Modifier.answerSurface()) { MarkdownText(text, AnswerText.copy(color = c.ink)) }
             working -> Thinking(reduceMotion)
         }
-        if (!working && remember(text) { outputRefsParsed(text).hasAttachments }) Box(Modifier.padding(top = 6.dp)) {
+        if (!working) {
             val owner = ex.deskRef ?: conversationId
             OutputRefs(text, owner) { item ->
                 val id = owner ?: return@OutputRefs
@@ -148,7 +149,8 @@ private fun ThinkingDots(reduceMotion: Boolean) {
     }
 }
 
-/** 前台那一行下面画的图、视频:这一轮记着的,去掉回话正文里已经以 `/workspace/...` 引用过的(那些已在回话下面画出)。 */
+/** 前台那一行下面画的音频、图、视频:这一轮记着的,去掉回话正文里已经提到的(那些已在回话下面画出)。 */
+internal val Exchange.deskAudios: List<com.wangzan101.mika.core.agent.GeneratedAudio> get() = notInReply(audios, deskReply) { it.path }
 internal val Exchange.deskPhotos: List<com.wangzan101.mika.core.agent.GeneratedPhoto> get() = notInReply(photos, deskReply) { it.path }
 internal val Exchange.deskVideos: List<com.wangzan101.mika.core.agent.GeneratedVideo> get() = notInReply(videos, deskReply) { it.path }
 
@@ -157,5 +159,11 @@ private fun <T> notInReply(items: List<T>, reply: String?, path: (T) -> String):
     val refs = com.wangzan101.mika.ui.MarkdownModel.workspaceRefs(reply)
         .mapNotNull { com.wangzan101.mika.core.workspace.SandboxPaths.normalize(it) }.toSet()
     if (refs.isEmpty()) return items
-    return items.filterNot { (com.wangzan101.mika.core.workspace.SandboxPaths.normalize(path(it)) ?: path(it)) in refs }
+    // 正文里裸写文件名(`poster.png`)抽出来是 /workspace/poster.png,和记着的 /workspace/out/image/poster.png
+    // 是同一个东西:同名也算已经画出,不再画第二张
+    val refNames = refs.map { it.substringAfterLast('/') }.toSet()
+    return items.filterNot {
+        val p = com.wangzan101.mika.core.workspace.SandboxPaths.normalize(path(it)) ?: path(it)
+        p in refs || p.substringAfterLast('/') in refNames
+    }
 }

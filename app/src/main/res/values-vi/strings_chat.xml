@@ -168,7 +168,7 @@
     <string name="attach_files">Tệp</string>
     <string name="attach_recent">Ảnh gần đây</string>
     <string name="attach_recent_partial">Ảnh bạn cho phép Mika truy cập</string>
-    <string name="attach_all">Tất cả ảnh</string>
+    <string name="attach_all">Tất cả ảnh &amp; video</string>
     <string name="attach_more">Thêm</string>
     <string name="attach_change">Thay đổi quyền truy cập</string>
     <string name="attach_no_photos">Chưa có ảnh</string>
@@ -296,6 +296,8 @@
     <string name="chat_example_share">Chia sẻ liên kết dự án Mika https://github.com/wangzan101/mika với một người bạn và nói rằng nó có thể thao tác điện thoại giúp họ.</string>
     <string name="chat_video">Video</string>
     <string name="chat_video_play">Phát</string>
+    <string name="chat_file_save_downloads">Lưu vào Tải xuống</string>
+    <string name="chat_file_save_denied">Quyền bị từ chối — tệp chưa được lưu</string>
     <string name="chat_editing_message">Đang sửa tin nhắn</string>
     <string name="chat_edit_cancel">Hủy chỉnh sửa</string>
     <string name="chat_edit_save_title">Lưu tin nhắn đã sửa</string>

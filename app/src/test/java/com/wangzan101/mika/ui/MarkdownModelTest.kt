@@ -168,4 +168,51 @@ class MarkdownModelTest {
             MarkdownModel.workspaceRefs("[a](/workspace/a+b.png) [b](</workspace/100%.csv>)"),
         )
     }
+
+    @Test
+    fun workspaceRefsRecognizesPlainPathInText() {
+        assertEquals(
+            listOf("/workspace/out/conversa.pdf"),
+            MarkdownModel.workspaceRefs("Guardei a conversa em /workspace/out/conversa.pdf, vê se está boa."),
+        )
+        // 行内代码里写的路径也认;句尾标点不算路径的一部分
+        assertEquals(
+            listOf("/workspace/relatorio.xlsx"),
+            MarkdownModel.workspaceRefs("O ficheiro é `/workspace/relatorio.xlsx`."),
+        )
+        // 没扩展名的裸路径多半是在说目录,不认
+        assertEquals(emptyList<String>(), MarkdownModel.workspaceRefs("Está tudo em /workspace/out para veres."))
+    }
+
+    @Test
+    fun workspaceRefsRecognizesBareFileName() {
+        assertEquals(
+            listOf("/workspace/conversa.pdf"),
+            MarkdownModel.workspaceRefs("Pronto, conversa.pdf está guardado."),
+        )
+        // 裸文件名和完整路径同名时只留完整路径那一张
+        assertEquals(
+            listOf("/workspace/out/conversa.pdf"),
+            MarkdownModel.workspaceRefs("conversa.pdf está em /workspace/out/conversa.pdf"),
+        )
+        // 链接文字就是文件名时也只留一张
+        assertEquals(
+            listOf("/workspace/out/conversa.pdf"),
+            MarkdownModel.workspaceRefs("[conversa.pdf](/workspace/out/conversa.pdf)"),
+        )
+    }
+
+    @Test
+    fun workspaceRefsIgnoresLookalikesAndCodeBlocks() {
+        // 邮箱、域名、版本号、源码文件名都不认
+        assertEquals(
+            emptyList<String>(),
+            MarkdownModel.workspaceRefs("Escreve para ana@example.com, vê example.com, versão v1.2, edita MainActivity.kt"),
+        )
+        // 代码块里的是例子,不抽
+        assertEquals(
+            emptyList<String>(),
+            MarkdownModel.workspaceRefs("Exemplo:\n\n```\ncp /workspace/exemplo.pdf conversa.pdf\n```"),
+        )
+    }
 }

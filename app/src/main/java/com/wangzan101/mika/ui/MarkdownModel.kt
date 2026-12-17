@@ -107,29 +107,88 @@ object MarkdownModel {
     fun toPlainText(markdown: String): String = blocksText(parse(markdown)).trim()
 
     /**
-     * 回复里 Markdown 图片 `![..]` 与链接 `[..]` 的地址中以 `/workspace` 开头者,按出现顺序去重返回。
-     * 地址里的百分号转义解出来(带空格、非 ASCII 的文件名按 CommonMark 要写成 `%20`、`%E6` 这样的形式);
-     * 解不了的非法序列原样保留,字面 `+` 也不是空格。
+     * 回复里提到的工作区文件,按出现顺序去重返回,三种写法都认:
+     * 1. Markdown 图片 `![..]` 与链接 `[..]` 的地址以 `/workspace` 开头者(百分号转义解出来,
+     *    带空格、非 ASCII 的文件名按 CommonMark 要写成 `%20`、`%E6` 这样的形式;解不了的非法序列原样保留,字面 `+` 也不是空格);
+     * 2. 正文(行内代码也算)里裸写的 `/workspace/...` 路径,要带扩展名才认(没扩展名的多半是在说目录);
+     * 3. 正文里裸写的文件名(如 `conversa.pdf`),扩展名要是交付物的(文档、表、图、音视频、压缩包……),
+     *    返回成 `/workspace/<名字>`,在工作区哪一层由显示的地方核实(见 AttachFiles.resolveOutputRefs)。
+     * 代码块里写的是例子,不认;外链、邮箱、版本号(`v1.2`)、域名(`example.com`)不认。
+     * 这里只抽候选:文件到底在不在,显示卡片前还要核实,不存在的不会画成卡片。
      */
     fun workspaceRefs(markdown: String): List<String> = try {
-        val out = LinkedHashSet<String>()
+        // (出现次序, 路径, 是不是裸文件名);裸文件名和某个完整路径同名时只留完整路径那一张
+        val found = mutableListOf<Triple<Int, String, Boolean>>()
+        var order = 0
         fun visit(n: Node) {
-            val dest = when (n) {
-                is Image -> n.destination
-                is Link -> n.destination
-                else -> null
+            when (n) {
+                // 代码块、HTML 块里的是例子或标记,不从里面抽文件
+                is FencedCodeBlock, is IndentedCodeBlock, is HtmlBlock, is HtmlInline -> return
+                is Image, is Link -> {
+                    val dest = if (n is Image) n.destination else (n as Link).destination
+                    if (dest != null && dest.startsWith("/workspace")) found += Triple(order++, percentDecoded(dest), false)
+                }
+                is Text, is Code -> {
+                    val literal = if (n is Text) n.literal else (n as Code).literal
+                    scanRefs(literal.orEmpty()) { path, bare -> found += Triple(order++, path, bare) }
+                }
+                else -> Unit
             }
-            if (dest != null && dest.startsWith("/workspace")) out.add(percentDecoded(dest))
             var c = n.firstChild
             while (c != null) { visit(c); c = c.next }
         }
         visit(parser.parse(markdown))
+        val explicitNames = found.filterNot { it.third }.map { it.second.substringAfterLast('/') }.toSet()
+        val out = LinkedHashSet<String>()
+        for ((_, path, bare) in found.sortedBy { it.first }) {
+            if (bare && path.substringAfterLast('/') in explicitNames) continue
+            out += path
+            if (out.size >= MAX_WORKSPACE_REFS) break
+        }
         out.toList()
     } catch (e: Exception) {
         emptyList()
     } catch (e: StackOverflowError) {
         emptyList()
     }
+
+    /** 一段正文里裸写的路径和文件名;先认路径并把那段抹掉,免得路径末尾的文件名又被当成裸文件名认一遍。 */
+    private fun scanRefs(text: String, add: (String, Boolean) -> Unit) {
+        val masked = StringBuilder(text)
+        val hits = mutableListOf<Triple<Int, String, Boolean>>()
+        for (m in PLAIN_PATH.findAll(text)) {
+            val raw = m.value.trimEnd(*PATH_TRAILING)
+            if (raw.isEmpty() || !hasExtension(raw)) continue
+            hits += Triple(m.range.first, percentDecoded(raw), false)
+            for (i in m.range) masked.setCharAt(i, ' ')
+        }
+        for (m in BARE_NAME.findAll(masked)) hits += Triple(m.range.first, "/workspace/" + m.value, true)
+        hits.sortedBy { it.first }.forEach { add(it.second, it.third) }
+    }
+
+    private fun hasExtension(path: String): Boolean {
+        val name = path.substringAfterLast('/')
+        val dot = name.lastIndexOf('.')
+        return dot > 0 && name.length - dot - 1 in 1..10 && name.substring(dot + 1).all { it.isLetterOrDigit() }
+    }
+
+    /** 回复里最多抽这么多文件候选,免得一长串文件名把界面和核实都拖住。 */
+    private const val MAX_WORKSPACE_REFS = 12
+
+    /** 裸写路径的句尾标点:中英文句号、逗号、强调记号等不算路径的一部分。 */
+    private val PATH_TRAILING = charArrayOf('.', ',', ';', ':', '!', '?', '*', '_', '~', '。', '，', '、', '；', '：', '！', '？', '»', '”', '’')
+
+    /** 裸写的 `/workspace/...`:前面不能贴着字母、斜杠、点、连字符(那是更长路径或词的一部分),路径里不含空白和括号引号。 */
+    private val PLAIN_PATH = Regex("""(?<![\p{L}\p{N}/._-])/workspace/[^\s<>()\[\]{}"'`，。、；：！？（）【】]+""")
+
+    /**
+     * 裸写的文件名:扩展名只认交付物的,不认源码(`MainActivity.kt`)、域名和版本号;
+     * 前面贴着字母、数字、`@`、`.`、`/`、`-` 的不算(邮箱、外链路径里的一段、带连字符的词尾)。
+     */
+    private val BARE_NAME = Regex(
+        """(?<![\p{L}\p{N}_@./-])[\p{L}\p{N}][\p{L}\p{N}._-]*\.(?:pdf|docx?|xlsx?|csv|tsv|pptx?|odt|ods|odp|rtf|txt|md|html?|json|xml|epub|zip|rar|7z|tar|gz|tgz|apk|png|jpe?g|gif|webp|svg|bmp|heic|heif|avif|mp4|m4v|mov|mkv|webm|avi|3gp|mp3|wav|m4a|aac|ogg|opus|flac|amr)(?![\p{L}\p{N}])""",
+        RegexOption.IGNORE_CASE,
+    )
 
     /** 链接地址是按 URI 规则写的:合法 `%HH` 按 UTF-8 解;非法转义不动,`+` 是文件名里的字面加号,不当空格。 */
     private fun percentDecoded(dest: String): String =

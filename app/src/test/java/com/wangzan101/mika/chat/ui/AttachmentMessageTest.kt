@@ -22,6 +22,14 @@ class AttachmentMessageTest {
         assertTrue(p.hasAttachments)
     }
 
+    @Test fun videosAreSplitOutOfFiles() {
+        val p = AttachmentMessage.parse("看这个视频\n附件:/workspace/inbox/clip.mp4(5.0 MB)\n附件:/workspace/inbox/说明.pdf(48 KB)")
+        assertEquals(listOf("clip.mp4"), p.videos.map { it.name })
+        assertEquals(listOf("说明.pdf"), p.files.map { it.name })
+        assertTrue(p.hasAttachments)
+        assertEquals("clip.mp4", AttachmentMessage.plain("附件:/workspace/inbox/clip.mp4(5.0 MB)"))
+    }
+
     /** 旧对话里存下的写法:名字里带括号、只有附件没有话、大小是字节。 */
     @Test fun oldMessagesParseTheSameWay() {
         val p = AttachmentMessage.parse("附件:/workspace/inbox/报表 (1).csv(2 KB)\n附件:/workspace/inbox/x(512 B)")

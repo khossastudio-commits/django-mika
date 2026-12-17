@@ -19,11 +19,11 @@ android {
         applicationId = "com.wangzan101.mika"
         minSdk = 26
         targetSdk = 35
-        versionCode = 77
+        versionCode = 78
         // Convenção Django Mika: versionName = tag da release sem o "v"
         // (tag GitHub v2.0.77), para o comparador de versões existente
         // (AppVersion/ApkIntegrity) reconhecer a actualização como nova.
-        versionName = "2.0.77"
+        versionName = "2.0.78"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GIT_HASH", "\"$gitHash\"")
         // 关于页版本号后的 Beta 标记;出正式版时改成 false

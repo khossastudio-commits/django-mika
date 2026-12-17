@@ -168,7 +168,7 @@
     <string name="attach_files">檔案</string>
     <string name="attach_recent">最近的照片</string>
     <string name="attach_recent_partial">你允許 Mika 存取的照片</string>
-    <string name="attach_all">全部照片</string>
+    <string name="attach_all">全部照片和影片</string>
     <string name="attach_more">更多</string>
     <string name="attach_change">更改範圍</string>
     <string name="attach_no_photos">還沒有照片</string>
@@ -298,6 +298,8 @@
     <string name="chat_example_share">把 Mika 的專案連結 https://github.com/wangzan101/mika 分享給一位朋友，告訴他 Mika 能幫人操作手機</string>
     <string name="chat_video">影片</string>
     <string name="chat_video_play">播放</string>
+    <string name="chat_file_save_downloads">儲存到下載</string>
+    <string name="chat_file_save_denied">未授予權限，檔案未儲存</string>
     <string name="chat_editing_message">正在編輯訊息</string>
     <string name="chat_edit_cancel">取消編輯</string>
     <string name="chat_edit_save_title">儲存編輯後的訊息</string>

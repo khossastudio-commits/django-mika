@@ -67,15 +67,21 @@ object FileViewer {
 
     /** 用其他应用打开:系统的选择面板,没有能打开的 App 时提示一句。 */
     fun openElsewhere(context: Context, uri: Uri, name: String) {
-        val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mimeOf(context, uri))
+        val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mimeOf(context, uri, name))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         start(context, Intent.createChooser(intent, name), tr(R.string.viewer_no_open_app))
     }
 
-    /** 分享:把文件发给别的 App(带读取授权)。[exclude] 是分享面板里不列的目标(比如 Mika 自己收不了的入口)。 */
+    /**
+     * 分享:把文件发给别的 App(带读取授权)。[exclude] 是分享面板里不列的目标(比如 Mika 自己收不了的入口)。
+     * MIME 按扩展名认([FileMimes]);授权除了 flag 还写进 ClipData——只靠 flag 时,EXTRA_STREAM 里的
+     * 地址在部分机型上接收方读不到。
+     */
     fun share(context: Context, uri: Uri, name: String, exclude: List<ComponentName> = emptyList()) {
-        val intent = Intent(Intent.ACTION_SEND).setType(mimeOf(context, uri)).putExtra(Intent.EXTRA_STREAM, uri)
+        val intent = Intent(Intent.ACTION_SEND).setType(mimeOf(context, uri, name)).putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        intent.clipData = runCatching { android.content.ClipData.newUri(context.contentResolver, name, uri) }
+            .getOrElse { android.content.ClipData.newRawUri(name, uri) }
         val chooser = Intent.createChooser(intent, name)
         if (exclude.isNotEmpty()) chooser.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, exclude.toTypedArray())
         start(context, chooser, tr(R.string.viewer_no_share_app))
@@ -90,8 +96,11 @@ object FileViewer {
         }
     }
 
-    private fun mimeOf(context: Context, uri: Uri): String =
-        runCatching { context.contentResolver.getType(uri) }.getOrNull() ?: "*/*"
+    /** MIME 先按扩展名认(对话里留着的文件经 FileProvider 给出的常常是泛泛的类型),认不出再问内容提供方,最后通配。 */
+    private fun mimeOf(context: Context, uri: Uri, name: String): String =
+        FileMimes.of(name)
+            ?: runCatching { context.contentResolver.getType(uri) }.getOrNull()?.takeIf { it != "application/octet-stream" }
+            ?: "*/*"
 
     private fun start(context: Context, chooser: Intent, failure: String) {
         try {

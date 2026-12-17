@@ -17,17 +17,29 @@ object AttachmentMessage {
         val name: String get() = path.substringAfterLast('/')
         /** 按扩展名认照片;照片排成格子,其余是文件卡片。 */
         val photo: Boolean get() = isPhoto(name)
+        /** 按扩展名认视频;视频画带封面和播放的卡片,不落进普通文件卡片。 */
+        val video: Boolean get() = com.wangzan101.mika.ui.viewer.FileMimes.isVideo(name)
+        /** 按扩展名认音频。 */
+        val audio: Boolean get() = com.wangzan101.mika.ui.viewer.FileMimes.isAudio(name)
     }
 
-    /** 拆开的一句话:[photos]、[files] 按出现先后,[words] 是附件行以外的话(去掉首尾空白)。 */
-    data class Parsed(val photos: List<Item>, val files: List<Item>, val words: String) {
-        val hasAttachments: Boolean get() = photos.isNotEmpty() || files.isNotEmpty()
+    /** 拆开的一句话:[photos]、[videos]、[files] 各按出现先后,[words] 是附件行以外的话(去掉首尾空白)。 */
+    data class Parsed(
+        val photos: List<Item>, val files: List<Item>, val words: String,
+        val videos: List<Item> = emptyList(),
+    ) {
+        val hasAttachments: Boolean get() = photos.isNotEmpty() || videos.isNotEmpty() || files.isNotEmpty()
     }
 
     fun parse(text: String): Parsed {
         val p = AttachmentLines.parse(text)
         val items = p.files.map { (path, size) -> Item(path, size) }
-        return Parsed(items.filter { it.photo }, items.filterNot { it.photo }, p.words)
+        return Parsed(
+            items.filter { it.photo },
+            items.filterNot { it.photo || it.video },
+            p.words,
+            items.filter { it.video },
+        )
     }
 
     /** 去掉附件行后的话;只发了附件时是一句称呼([label])。标题、侧栏用它。 */
@@ -38,11 +50,12 @@ object AttachmentMessage {
 
     /** 只发了附件时怎么称呼:「照片」「3 张照片」「合同.pdf」「合同.pdf 等 2 个文件」「照片和文件」。 */
     fun label(p: Parsed): String = when {
-        p.photos.isNotEmpty() && p.files.isNotEmpty() -> tr(R.string.attach_photos_and_files)
+        p.photos.isNotEmpty() && (p.files.isNotEmpty() || p.videos.isNotEmpty()) -> tr(R.string.attach_photos_and_files)
         p.photos.size == 1 -> tr(R.string.attach_photo)
         p.photos.isNotEmpty() -> trPlural(R.plurals.attach_n_photos, p.photos.size)
-        p.files.size == 1 -> p.files[0].name
-        p.files.isNotEmpty() -> tr(R.string.attach_file_and_more, p.files[0].name, p.files.size)
+        p.files.size + p.videos.size == 1 -> (p.files + p.videos)[0].name
+        p.files.isNotEmpty() || p.videos.isNotEmpty() ->
+            tr(R.string.attach_file_and_more, (p.files + p.videos)[0].name, p.files.size + p.videos.size)
         else -> ""
     }
 

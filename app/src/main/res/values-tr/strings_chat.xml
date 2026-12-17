@@ -178,7 +178,7 @@
     <string name="attach_files">Dosyalar</string>
     <string name="attach_recent">Son fotoğraflar</string>
     <string name="attach_recent_partial">Mika\'nın erişmesine izin verdiğiniz fotoğraflar</string>
-    <string name="attach_all">Tüm fotoğraflar</string>
+    <string name="attach_all">Tüm fotoğraflar ve videolar</string>
     <string name="attach_more">Daha fazla</string>
     <string name="attach_change">Erişimi değiştir</string>
     <string name="attach_no_photos">Henüz fotoğraf yok</string>
@@ -311,6 +311,8 @@
     <string name="chat_example_share">Mika proje bağlantısını https://github.com/wangzan101/mika bir arkadaşınla paylaş ve telefonu onun yerine kullanabildiğini söyle.</string>
     <string name="chat_video">Video</string>
     <string name="chat_video_play">Oynat</string>
+    <string name="chat_file_save_downloads">İndirilenler\'e kaydet</string>
+    <string name="chat_file_save_denied">İzin reddedildi — dosya kaydedilmedi</string>
     <string name="chat_editing_message">Mesaj düzenleniyor</string>
     <string name="chat_edit_cancel">Düzenlemeyi iptal et</string>
     <string name="chat_edit_save_title">Düzenlenen mesajı kaydet</string>

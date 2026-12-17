@@ -1,6 +1,5 @@
 package com.wangzan101.mika.chat.ui
 
-import com.wangzan101.mika.ui.components.DirectionalIcon
 import android.content.Context
 import android.net.Uri
 import android.widget.Toast
@@ -21,12 +20,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.core.content.ContextCompat
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -51,7 +58,6 @@ import com.wangzan101.mika.ui.components.MikaCard
 import com.wangzan101.mika.ui.components.cardSurface
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaSize
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.viewer.FileViewer
 import com.wangzan101.mika.ui.theme.MikaType
@@ -170,9 +176,9 @@ internal fun TurnReply(
     }
 }
 
-/** 这一轮生成的音频:名字/稿子开头、时长、播放/停止;点整张卡播放,再点停止。 */
+/** 这一轮生成的音频:名字/稿子开头、时长、播放/停止;点整张卡播放,再点停止。文件在 [owner] 那条对话的工作区里(null 为当前对话)。 */
 @Composable
-internal fun GeneratedAudioCards(audios: List<com.wangzan101.mika.core.agent.GeneratedAudio>, vm: ChatViewModel) {
+internal fun GeneratedAudioCards(audios: List<com.wangzan101.mika.core.agent.GeneratedAudio>, vm: ChatViewModel, owner: String? = null) {
     val playback by vm.voice.collectAsState()
     val playing = playback is VoicePlayback.Playing || playback is VoicePlayback.Loading
     val c = MikaTheme.colors
@@ -180,7 +186,7 @@ internal fun GeneratedAudioCards(audios: List<com.wangzan101.mika.core.agent.Gen
         audios.forEach { a ->
             Row(
                 Modifier.fillMaxWidth().cardSurface(c, MikaShapes.Card).clip(MikaShapes.Card)
-                    .clickable(role = Role.Button) { if (playing) vm.stopSpeaking() else vm.playAudio(a.path) }
+                    .clickable(role = Role.Button) { if (playing) vm.stopSpeaking() else vm.playAudio(a.path, owner) }
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -308,17 +314,43 @@ internal fun TextLink(text: String, onClick: () -> Unit) {
     Text(text, Modifier.clip(MikaShapes.Pill).clickable(onClick = onClick).padding(4.dp), style = MikaType.Caption, color = MikaTheme.colors.ink3)
 }
 
-/** 任务交给用户的文件:小卡片,名字、大小,存到了手机的再写存放处;点了能看的在 App 里打开([FileViewer]),其余交给系统里能打开它的 App。 */
+/**
+ * 任务交给用户的文件:小卡片,名字、大小,存到了手机的再写存放处;点了能看的在 App 里打开([FileViewer]),其余交给系统里能打开它的 App。
+ * 右边两个动作:分享(系统分享面板,带读取授权,MIME 按扩展名认)和存到「下载」
+ * (还没存到手机的才有;经 [FileViewer.saveToPhone] → ShareExporter,API 29+ 走 MediaStore,
+ * API 26–28 走经典路径,先要 WRITE_EXTERNAL_STORAGE 授权——清单里已有,只在点的时候问)。
+ */
 @Composable
 internal fun FileCards(files: List<SharedFile>) {
     val context = LocalContext.current
     val c = MikaTheme.colors
+    // API 26–28 存到「下载」要经典存储授权:点的时候问,给了接着存,拒了说一声
+    var pendingSave by remember { mutableStateOf<SharedFile?>(null) }
+    val saveDenied = stringResource(R.string.chat_file_save_denied)
+    val storagePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val f = pendingSave
+        pendingSave = null
+        if (granted && f != null) FileViewer.saveToPhone(context, Uri.parse(f.uri), f.name)
+        else if (!granted) Toast.makeText(context, saveDenied, Toast.LENGTH_SHORT).show()
+    }
+    fun save(f: SharedFile) {
+        val needsPermission = android.os.Build.VERSION.SDK_INT < 29 &&
+            ContextCompat.checkSelfPermission(
+                context, android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
+            ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (needsPermission) {
+            pendingSave = f
+            storagePermission.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        } else {
+            FileViewer.saveToPhone(context, Uri.parse(f.uri), f.name)
+        }
+    }
     Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (f in files) {
             Row(
                 Modifier.fillMaxWidth().cardSurface(c, MikaShapes.Card).clip(MikaShapes.Card)
                     .clickable(onClickLabel = stringResource(R.string.chat_open), role = Role.Button) { openShared(context, f) }
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                    .padding(start = 14.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -333,7 +365,23 @@ internal fun FileCards(files: List<SharedFile>) {
                         style = FileMeta, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
-                DirectionalIcon(MikaIcons.Chevron, null, Modifier.size(MikaSize.SmallIcon), tint = c.ink3)
+                if (f.savedAs.isEmpty()) {
+                    IconButton(
+                        onClick = { save(f) },
+                        modifier = Modifier.size(40.dp).testTag("file-card-save"),
+                    ) {
+                        Icon(
+                            MikaIcons.Download, stringResource(R.string.chat_file_save_downloads),
+                            Modifier.size(20.dp), tint = c.ink2,
+                        )
+                    }
+                }
+                IconButton(
+                    onClick = { FileViewer.share(context, Uri.parse(f.uri), f.name) },
+                    modifier = Modifier.size(40.dp).testTag("file-card-share"),
+                ) {
+                    Icon(MikaIcons.Share, stringResource(R.string.share), Modifier.size(20.dp), tint = c.ink2)
+                }
             }
         }
     }

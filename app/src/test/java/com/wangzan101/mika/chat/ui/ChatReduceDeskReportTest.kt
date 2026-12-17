@@ -33,14 +33,16 @@ class ChatReduceDeskReportTest {
         assertEquals(listOf("u0", "s0", "r0", "ma0"), chatItemKeys(listOf(task), kept = null, phoneSetupRow = null, hasBlocked = false))
     }
 
-    /** 汇报那一行重读出来带着任务生成的图和视频,和普通一轮一样各占一行;回话正文里已引用的不再画一遍(行 key 跟着算)。 */
+    /** 汇报那一行重读出来带着任务生成的音频、图和视频,和普通一轮一样各占一行;回话正文里已提到的不再画一遍(行 key 跟着算)。 */
     @Test fun deskReportRowKeepsItsPhotosAndVideos() {
         val photos = listOf(GeneratedPhoto("/workspace/out/image/a.png"), GeneratedPhoto("/workspace/out/image/b.png"))
         val videos = listOf(GeneratedVideo("/workspace/out/video/c.mp4"))
-        val ex = ChatReduce.fromTurn(Turn("", "海报好了", DeskNotifier.STATUS, deskTasks = listOf("c1"), photos = photos, videos = videos))
+        val audios = listOf(com.wangzan101.mika.core.agent.GeneratedAudio("/workspace/out/audio/voz.mp3"))
+        val ex = ChatReduce.fromTurn(Turn("", "海报好了", DeskNotifier.STATUS, deskTasks = listOf("c1"), photos = photos, videos = videos, audios = audios))
+        assertEquals(audios, ex.deskAudios)
         assertEquals(photos, ex.deskPhotos)
         assertEquals(videos, ex.deskVideos)
-        assertEquals(listOf("r0", "p0", "vi0"), chatItemKeys(listOf(ex), kept = null, phoneSetupRow = null, hasBlocked = false))
+        assertEquals(listOf("r0", "au0", "p0", "vi0"), chatItemKeys(listOf(ex), kept = null, phoneSetupRow = null, hasBlocked = false))
         val cited = ChatReduce.fromTurn(Turn("", "![海报](/workspace/out/image/a.png) [视频](/workspace/out/video/c.mp4)", DeskNotifier.STATUS,
             deskTasks = listOf("c1"), photos = photos, videos = videos))
         assertEquals(listOf(photos[1]), cited.deskPhotos)

@@ -91,13 +91,9 @@ internal class ChatDesk(private val vm: ChatViewModel, private val session: Chat
     fun handles(conversationId: String?): Boolean =
         conversationId == null || !children.getOrPut(conversationId) { vm.store.deskParent(conversationId) != null }
 
-    /** 同一代会话共用一个入口。删后复用编号时,即使删除通知还没到,也不接着用旧入口。 */
-    fun line(conversationId: String): DeskChatOps {
-        val epoch = vm.store.epoch(conversationId)
-        return synchronized(lines) {
-            lines[conversationId]?.takeIf { it.epoch == epoch }
-                ?: DeskChatOps(conversationId, vm, session, deps, this, turns.line(conversationId)).also { lines[conversationId] = it }
-        }
+    /** 这条会话的前台入口;同一条会话一直是同一个(它记着这条会话的前台说过的话)。 */
+    fun line(conversationId: String): DeskChatOps = synchronized(lines) {
+        lines.getOrPut(conversationId) { DeskChatOps(conversationId, vm, session, deps, this, turns.line(conversationId)) }
     }
 
     /** 问题卡上点了一个选项:原话直接回给屏上这条会话派出的任务 [taskId],不经前台模型。 */
@@ -125,14 +121,8 @@ internal class ChatDesk(private val vm: ChatViewModel, private val session: Chat
                 .distinctUntilChanged()
                 .collectLatest { (id, s) -> if (id != null) follow(id, s) }
         }
-        // 只丢掉旧入口,别把复用编号的新回话和它的停止键断开。后台任务不碰。
-        vm.scope.launch(vm.io) {
-            vm.store.deletions.collect { id ->
-                children.remove(id)
-                val line = synchronized(lines) { lines[id] }
-                if (line != null && line.epoch != vm.store.epoch(id)) synchronized(lines) { if (lines[id] === line) lines.remove(id) }
-            }
-        }
+        // 会话删掉了:它的前台入口一并丢掉(前台本身由前台登记处收掉,后台任务不碰)
+        vm.scope.launch { vm.store.deletions.collect { id -> synchronized(lines) { lines.remove(id) }; children.remove(id) } }
     }
 
     private suspend fun follow(id: String, attach: Boolean) = coroutineScope {
@@ -171,9 +161,6 @@ internal class DeskChatOps(
     private val line: DeskLine,
 ) : DeskSurface {
     private val _ui = session._ui
-
-    /** 这条入口所用前台一轮的对话代次;删后复用编号时换新入口([ChatDesk.line])。 */
-    val epoch: Long get() = line.epoch
 
     /** 还没回完的话(含汇报、排队回复)和附件派发;输入框的停止键一起停掉。 */
     private val replies = java.util.concurrent.ConcurrentHashMap.newKeySet<Job>()
@@ -374,10 +361,10 @@ internal class DeskChatOps(
             withContext(NonCancellable) {
                 val output = line.taskOutput(taskId)
                 update(runId) { it.copy(deskReply = text, status = ExchangeStatus.Done(text, null), files = output.files, miniapps = output.miniapps,
-                    photos = output.photos, videos = output.videos) }
+                    photos = output.photos, videos = output.videos, audios = output.audios) }
                 autoRead(runId)
                 line.persist(Turn("", text, DeskTurn.REPORT_STATUS, runId = runId, atMs = startedAt, deskTasks = tasks, miniapps = output.miniapps,
-                    photos = output.photos, videos = output.videos), output.files)
+                    photos = output.photos, videos = output.videos, audios = output.audios), output.files)
             }
             true
         }
@@ -395,13 +382,13 @@ internal class DeskChatOps(
         }
         autoRead(runId)
         withContext(NonCancellable) {
-            // 文件卡片、小应用卡片、照片和视频后补:读子会话要走 IO,不能挡在结果原文前面,也不随停止丢掉
+            // 文件卡片、小应用卡片、照片、视频和音频后补:读子会话要走 IO,不能挡在结果原文前面,也不随停止丢掉
             val output = line.taskOutput(taskId)
             if (output != TaskOutput()) update(runId) {
-                it.copy(files = output.files, miniapps = output.miniapps, photos = output.photos, videos = output.videos)
+                it.copy(files = output.files, miniapps = output.miniapps, photos = output.photos, videos = output.videos, audios = output.audios)
             }
             line.persist(Turn("", text, DeskTurn.REPORT_STATUS, runId = runId, atMs = at, deskTasks = listOf(taskId), miniapps = output.miniapps,
-                photos = output.photos, videos = output.videos), output.files)
+                photos = output.photos, videos = output.videos, audios = output.audios), output.files)
         }
         return true
     }

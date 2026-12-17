@@ -11,7 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * 一件任务交给用户的文件(它的子会话最近一轮记下的,见 [DeskNotifier.taskOutput]),前台用到的两处:
+ * 一件任务交给用户的文件(它的子会话各轮记下的,见 [DeskNotifier.taskOutput]),前台用到的两处:
  * 用户追问结果细节时前台整篇读文字文档([documents]);接着这件的结果派新任务时,把这些文件放进新任务的工作区([carry])。
  */
 internal object DeskResultFiles {

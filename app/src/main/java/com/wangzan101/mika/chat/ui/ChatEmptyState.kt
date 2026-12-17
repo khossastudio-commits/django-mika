@@ -27,9 +27,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,7 +43,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.wangzan101.mika.R
+import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.settings.RecommendedTask
+import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaMotion
 import com.wangzan101.mika.ui.theme.MikaTheme
 import kotlinx.coroutines.Dispatchers
@@ -49,7 +55,7 @@ import java.time.LocalTime
 
 /**
  * 空对话:顶栏和输入框之间上下左右居中,两行问候(按时段的「早上好」和「想让 Mika 做什么？」),下面三条示例。
- * 示例是细线框胶囊、灰色线条小图标,整页没有彩色;推广排前面,点过的以后让给案例库。
+ * 示例是细线框胶囊、灰色线条小图标,整页没有彩色;三条是动态建议(本地池,按时段/信号轮换,见 DynamicSuggestions),推广只是其中低权重的一类。
  * 键盘弹起时示例收起,输入框上方只剩问候。点示例把提示词填进输入框。
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -65,10 +71,13 @@ internal fun EmptyState(
     val c = MikaTheme.colors
     val context = LocalContext.current
     val hour = remember(conversation) { LocalTime.now().hour }
-    // 每次打开一个空对话换一组
-    val seed = remember(conversation) { System.nanoTime() }
-    val ideas by produceState(emptyList<Idea>(), seed) {
-        value = withContext(Dispatchers.IO) { loadEmptyIdeas(context, kotlin.random.Random(seed)) }
+    // Sugestões dinâmicas: rodam a cada abertura (contador em prefs) e a cada
+    // toque em «Outras sugestões»; nunca o mesmo trio seguido (ver DynamicSuggestions).
+    var refresh by remember(conversation) { mutableIntStateOf(0) }
+    // Mantém o trio anterior visível enquanto o seguinte carrega (sem piscar no refresh).
+    var ideas by remember(conversation) { mutableStateOf(emptyList<Idea>()) }
+    LaunchedEffect(conversation, refresh) {
+        ideas = withContext(Dispatchers.IO) { loadEmptyIdeas(context) }
     }
     // 键盘动画的目标高度:开始收起时它先变 0(焦点还在),示例跟着这一刻回来,和收键盘的动画一起放
     val keyboardStaying = WindowInsets.imeAnimationTarget.getBottom(LocalDensity.current) > 0
@@ -101,8 +110,21 @@ internal fun EmptyState(
                 ideas.forEach { idea ->
                     IdeaChip(idea) {
                         idea.promoId?.let { PromoSeen.mark(context, it) }
+                        idea.feature?.let { SuggestionPrefs.markFeatureUsed(context, it) }
                         onPick(idea.task)
                     }
+                }
+                // Rodar para outro trio sem sair do ecrã.
+                Row(
+                    Modifier.clip(RoundedCornerShape(19.dp))
+                        .clickable(role = Role.Button) { refresh++ }
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                        .testTag("empty-ideas-refresh"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(MikaIcons.Refresh, null, Modifier.size(14.dp), tint = c.ink3)
+                    Spacer(Modifier.width(6.dp))
+                    Text(tr(R.string.chat_sug_refresh), style = EmptyIdeaText, color = c.ink3, maxLines = 1)
                 }
             }
         }
