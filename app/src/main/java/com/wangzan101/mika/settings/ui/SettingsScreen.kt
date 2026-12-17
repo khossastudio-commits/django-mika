@@ -313,6 +313,7 @@ fun SettingsScreen(
             onOpenPhoneOps = { page = SettingsPage.PhoneOps },
             permissions = permissionsSummary(status), onOpenPermissions = { page = SettingsPage.Permissions },
             activateAll = activateAllSummary(), onOpenActivateAll = { page = SettingsPage.ActivateAll },
+            onOpenUpdates = { page = SettingsPage.Updates },
             onOpenMessagingChannels = { page = SettingsPage.MessagingChannels },
             wechatState = wechatState,
             telegramState = telegramState,
@@ -403,6 +404,7 @@ fun SettingsScreen(
             )
         }
         SettingsPage.Permissions -> PermissionsScreen(status, onBack = back, scrollState = pageScrolls.of(SettingsPage.Permissions), onFix = ::fix)
+        SettingsPage.Updates -> UpdatesScreen(onBack = back, scrollState = pageScrolls.of(SettingsPage.Updates))
         SettingsPage.ActivateAll -> ActivateAllScreen(
             status, onBack = back,
             onOpenCapsule = { setJump(SettingsJump(SettingsPage.ActivateAll, SettingsPage.Capsule)); page = SettingsPage.Capsule },
@@ -531,6 +533,7 @@ internal fun SettingsContent(
     /** 「Activar tudo」一行右边写的(X de Y activos);为空时不显示这一行。 */
     activateAll: Pair<String, ValueTone>? = null,
     onOpenActivateAll: () -> Unit = {},
+    onOpenUpdates: () -> Unit = {},
     onOpenMessagingChannels: () -> Unit = {},
     wechatState: ChannelConnectionState = ChannelConnectionState.NeedsBinding,
     telegramState: ChannelConnectionState = ChannelConnectionState.NeedsBinding,
@@ -618,6 +621,11 @@ internal fun SettingsContent(
                     RowValue(value, tone); RowChevron()
                 }
             }
+            ListRow(
+                MikaIcons.Download, stringResource(R.string.updates_title),
+                stringResource(R.string.updates_entry_purpose),
+                onClick = onOpenUpdates, modifier = Modifier.testTag("settings-updates"),
+            ) { RowChevron() }
             // 一直要开着的系统权限归在这一页;功能页缺了只出提示,点了跳过来
             permissions?.let { (value, tone) ->
                 ListRow(MikaIcons.Shield, stringResource(R.string.settings_permissions), onClick = onOpenPermissions, modifier = Modifier.testTag("settings-permissions")) {

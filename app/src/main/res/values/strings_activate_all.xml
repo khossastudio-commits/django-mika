@@ -50,6 +50,10 @@
     <string name="activate_mic_title">Microphone</string>
     <string name="activate_mic_purpose">Lets you talk to Django Mika by voice (hold to talk, voice calls).</string>
 
+    <string name="activate_install_title">Install apps and updates</string>
+    <string name="activate_install_purpose">Lets Django Mika install its own updates (and apps you ask it to install), after you confirm each installation. Without it, a downloaded update cannot be installed.</string>
+    <string name="activate_install_detail">On the page that opens, allow Django Mika to install unknown apps. Android still asks you to confirm every installation.</string>
+
     <string name="activate_shell_title">Phone shell / helper</string>
     <string name="activate_shell_body_no_wireless">There is no shell/helper on this Android: Wireless debugging only arrived in Android 11, so there is nothing to pair or connect here — do not look for it in Developer options. What works is Legacy control: Django Mika opens apps on your real screen and, with accessibility on, reads and operates what is showing. You see every action, and sensitive actions still ask first.</string>
     <string name="activate_shell_body_wireless_unused">Wireless debugging exists on Android 11, but Django Mika’s helper and background virtual screen need Android 12+, so it is not used on this phone — do not pair anything. What works is Legacy control: Django Mika opens apps on your real screen and, with accessibility on, reads and operates what is showing.</string>

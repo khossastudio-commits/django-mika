@@ -1,0 +1,1459 @@
+{
+ "version": "2.0.77",
+ "generatedAt": "2026-12-17T11:13:47Z",
+ "changelogPt": "Skills e prompts da versão 2.0.77: actualizações dentro do app.",
+ "files": [
+  {
+   "path": "prompts/README.md",
+   "sha256": "c7ff95ba91be864e2cba82a160a86d2f3951d9289bcb259e86208d8aeaf40856",
+   "size": 5999,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/capabilities/app-access.md",
+   "sha256": "bf1011a42b54446bdc7621683f6e7ae479d584e7e3cc123a5974b0734f242e07",
+   "size": 989,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/capabilities/audio.md",
+   "sha256": "87be81a73372c7577cb80a46b9c5b141d12d0f4953414611eb2e20c5622c8035",
+   "size": 1567,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/capabilities/batch.md",
+   "sha256": "9966f8525f1cc8bcb0f3276fbf9b80fd7c9f6c18ad99e981204e79945fbeafc9",
+   "size": 678,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/capabilities/channels.md",
+   "sha256": "770f99d9e00a63919f09268270944ea1f92844d158cb54e0fcfb460fee7bed08",
+   "size": 2029,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/capabilities/device_files.md",
+   "sha256": "3a12a7c9e77c669053f448d170370cfa7a1593d597ce31ecc932d0242f3b7c86",
+   "size": 889,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/capabilities/general.md",
+   "sha256": "2bba3e1b09ac8ebb248bf8c56deadbd470122d739f52edb239b5e414e97d455c",
+   "size": 2683,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/capabilities/groups.md",
+   "sha256": "fa2736023b6919dfcc29346132d9d4893d58b37ee031b9539fd1afaceb4be130",
+   "size": 1516,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/capabilities/handover.md",
+   "sha256": "af6ab773888128c61bdb4588e0838b8c11eb258e5c91e9615c0b3355ad38c206",
+   "size": 2260,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/capabilities/image.md",
+   "sha256": "a6cb746a032b43a9a4d0799ebaa3136d3480d9acb5dbd70a22efb76a22fa52a4",
+   "size": 2524,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/capabilities/inline-screen.md",
+   "sha256": "52c2cc6910fe66aaab7dcd598979520362a0bbd74a691d383298e5f3498f47b2",
+   "size": 689,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/capabilities/mcp-lookup.md",
+   "sha256": "934f3a2642afbef7b7179d67c6f1a50243e150c771debb6591a16bc782d1eebe",
+   "size": 811,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/capabilities/miniapp.md",
+   "sha256": "5228c852a70e28f17d831f93c2d109d79382a2a25f6629425b645fbd494f15fb",
+   "size": 1127,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/capabilities/phone.md",
+   "sha256": "97619597722a595c526294c8298da9d7d7a42c75cf8728f1f3749ae4853e939d",
+   "size": 11447,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/capabilities/phonedata.md",
+   "sha256": "950611e9e590d8c7930de2e495af3bf24ff8f5657e5f2bbbdee8e1131df81dd9",
+   "size": 2059,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/capabilities/root.md",
+   "sha256": "f2cf6d43814977e73313da2dd4c5a084554e0390c2ab31c0981d283d3b4a996f",
+   "size": 1168,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/capabilities/sandbox.md",
+   "sha256": "b0fa9bd4f3e593a5be930d74e7e935f7c8ea2eece668895267094b46a23ddb5e",
+   "size": 5012,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/capabilities/transcribe.md",
+   "sha256": "b63cfb4bf49968e436de89780a9b637bd7739a67ac50e1420bc4d588340bee9f",
+   "size": 1152,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/capabilities/video.md",
+   "sha256": "e262f90e294d59ed7bf60e12c7e31fd8d842763647f2e86eb398d731350b5487",
+   "size": 1631,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/capabilities/web.md",
+   "sha256": "cf464d433be12a9e452f58be360b02b5f7049a3cd9952c66355a31758bcd3e96",
+   "size": 12524,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/audio_generate.md",
+   "sha256": "05756aa3b88c021412b7b4a461ab27cf128940a5ff46df6d62f3be506723645e",
+   "size": 138,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/audio_transcribe.md",
+   "sha256": "d12209239cfba95179b8855e8c9ec3132855a0998758c504b58c2a41733d77cb",
+   "size": 126,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/image_generate.md",
+   "sha256": "039ec9c5cb0e982ed1e8a4333be20f3c916c200b2c386142efb1ad2bf2b7ff7b",
+   "size": 277,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/list_folder_files.md",
+   "sha256": "08454f23089e2f021444687ea492809f2d3a751266321aab053902588b78703f",
+   "size": 192,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/miniapp_open.md",
+   "sha256": "4cf99563336e33b163227bc28aabca969f91bc126123c5486d9069f0a9d004d6",
+   "size": 288,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/phone_add_calendar_event.md",
+   "sha256": "6e280203b3629845debf22b12dc30ea475c073cd889e252676169768974149f9",
+   "size": 148,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/phone_calendar_bulk_insert.md",
+   "sha256": "e33ab92a57c5fff180bfa60dba7c6194a0a2ddec1ee07b85d5fda19df95fd774",
+   "size": 279,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/phone_data_read.md",
+   "sha256": "0fa86b41456839ca26cf276f4379eb4198247ab9d39b7e831995f9198e6d219e",
+   "size": 270,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/phone_launch_app.md",
+   "sha256": "492aa1bea085a749034e584d1a24cdccd973ad021f1f969a5b675d0d2365fc6d",
+   "size": 381,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/phone_list_apps.md",
+   "sha256": "81ea7417af84e3f459b0898c803f571c9dc9f490197e1e337fb75d0986af9f2e",
+   "size": 111,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/phone_set_alarm.md",
+   "sha256": "8bd16ef177f1ff450c5de2e9f0ad3dd8f66eae56573492ee186f20444d7419bc",
+   "size": 179,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/phone_set_timer.md",
+   "sha256": "45233d277ae0892bb54e0f724648d0f0d421210382ed2000fe74d247e97cc5e5",
+   "size": 108,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/phone_system_command.md",
+   "sha256": "8ca07c6a2b879607d8c691966ccdf6e1bbc0c983ee2d8a1579a2bd591ffd8087",
+   "size": 299,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/phone_take_user_app.md",
+   "sha256": "27ecdc70bb993249974810a2b09983e2c6b8223d9f3a9357def6cb4563f2c470",
+   "size": 210,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/run_command.md",
+   "sha256": "c848812b42beefaab9a3aa0c09eeedaeb6021cde379dfe83dd9c00d83b854a2a",
+   "size": 447,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/speak.md",
+   "sha256": "9c1f3ef7e35145eee2feb74cef90dd53d2b897bd029d7938dced659decc1c99d",
+   "size": 94,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/video_frames.md",
+   "sha256": "a4352f72f44d54aecfb0f5101066777445dd551d5f2af196d588eb37e0002327",
+   "size": 118,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/video_generate.md",
+   "sha256": "cb7ea8643b154fdc0443aa87ba12ec072bce2a35b723458f79c67fe140361cfd",
+   "size": 91,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/web_navigate.md",
+   "sha256": "8481e4631f0c2b2db7790ed25beedf31a2dfe14f8abc5dc91bd9cdf9c2e62308",
+   "size": 248,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/entries/web_read_page.md",
+   "sha256": "51d16eadf89471e784767f465cf0ec04bc7a2ba745d8f01a6d51956027e3c031",
+   "size": 411,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/feedback/loop.md",
+   "sha256": "9f86b452106842e90833edc8880819ee77b3829b8bc651346ee93cabe818ba8f",
+   "size": 15000,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/feedback/tools.md",
+   "sha256": "8ba92aafaf699600c8920852e0787111422daa27caa00293f2dda3050cc2fdfe",
+   "size": 48938,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/persona/layer.md",
+   "sha256": "784f03ca76e32abd69122030d0d8b994d63a811ad615ac3fd1b5b120b0450d0b",
+   "size": 1049,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/persona/renamed.md",
+   "sha256": "da449de2bccd319a5b020522513fca56167309a0ffc9113e6eefdcd690fc01cd",
+   "size": 290,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/persona/style.md",
+   "sha256": "5e2bc2b8cd0c18025fe43e451d4fe9ed3720f5ed80e2263eb620367bf65d57a2",
+   "size": 982,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/app_classifier.md",
+   "sha256": "6ec2d0c6f9283d5f0bd77f3155dec5490ebb3c7945d4431d0604b9faa8aec145",
+   "size": 760,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/app_knowledge.md",
+   "sha256": "be216d7d6111963072247b4e68471e7c0c94657f726fb4e98e9567efcc279ad0",
+   "size": 2285,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/app_knowledge_input.md",
+   "sha256": "8b2cf33503a0136c51ea5def1b92a6f26e47cba44dff87095283a52d728ecc1e",
+   "size": 243,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/conversation_title.md",
+   "sha256": "606eb5b195d0c30cd330ef1ac992442a2ad5d6fb469e20e316e8daecae3f744b",
+   "size": 644,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/describe.md",
+   "sha256": "cb37daa427a1b199b71cd5d17fde5cc2275cdb9a2875c04a2592a8262c26833d",
+   "size": 1555,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/desk_follow_through.md",
+   "sha256": "bcf1c726d21dfff3de25bf019ac97f27d3fb8802fdf186d5352b89606f8a820e",
+   "size": 1573,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/front_desk.md",
+   "sha256": "a2f158b796a2701843f442ba1bb1125ea859c80bd8810e2e79a6ce3bccec5f87",
+   "size": 6526,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/front_desk_phone.md",
+   "sha256": "56e9bac6adc2241fc0fb87179a50256a20f65ff5c8aadf4459052a2179e5a3ae",
+   "size": 902,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/front_desk_text.md",
+   "sha256": "5f09d9065064997bbdaeb662d6117fb68867d591161ec39cf533497de144dead",
+   "size": 288,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/front_desk_via.md",
+   "sha256": "5c5fb6cb392cf41589fdf40f105b538542b3560591f0ae5cc3f4e4488eb0bb2e",
+   "size": 1203,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/locate.md",
+   "sha256": "2ed91d59a519b1c44ef064613c4f5ee8d8f7e952e6f34de1036c94bd54a82bc7",
+   "size": 841,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/memory_extract.md",
+   "sha256": "6687bbd38eead22575b49e3567f99f51d75e467012b014a1f94ef87204ac2eab",
+   "size": 1995,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/miniapp_ai.md",
+   "sha256": "71f3aebf06a3c19f095b05383a1c86968877f9702a59ea7bede1ed2f9b0c5aa7",
+   "size": 590,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/miniapp_extract.md",
+   "sha256": "6b9ca15fa0e813345f1d90129cf6590abd723159cb66b481caf0cd4b4b307af7",
+   "size": 758,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/miniapp_suggest.md",
+   "sha256": "766d8cdf781886d2e8bbfac2e76f7e8f28e7902fc097639858399b897c515cd5",
+   "size": 1332,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/notice_day.md",
+   "sha256": "6a673750dcdfb4724a0ca5a156e664334d04f9910b7b067eb826a6cb7074896f",
+   "size": 2320,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/notice_learn.md",
+   "sha256": "202a34c9a82805a4feb32f6e0893bdfe10af2b4e9a62bef1a1341a45ffe58947",
+   "size": 5038,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/notice_month.md",
+   "sha256": "35c82235439f93601a8bff291922039d92322e031b318919e5ebc16e50202a3f",
+   "size": 2539,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/notice_notes.md",
+   "sha256": "4c85f239059aeab8c1b7bcc37b279b48a7f6010918ed40d7ca9e638b110b13cf",
+   "size": 2752,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/notice_triage.md",
+   "sha256": "b3e7d98e88d9fb08ac10f8cfe7f25725d359401771d28ea46b721cb1054fa0f9",
+   "size": 1561,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/notice_week.md",
+   "sha256": "23cae78d213bef774b373d9c24bf58853ad99db8f98b877cca5cfc426095c5bd",
+   "size": 2488,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/outcome_judge.md",
+   "sha256": "8007cc3fdb8a1846cf1dd3fcbdd55403ce99c21d8b9c5f4b2cb23eba6bc15d43",
+   "size": 1610,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/route_decision.md",
+   "sha256": "522516d8c6fbe584135567644c12a4ba09d121a4234e0ad90d348f9f79bdcc58",
+   "size": 827,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/route_match.md",
+   "sha256": "f766d46f79cc010735f9de5fd03b1aa9eb7aec689206f2d0d21db0ca7d91567d",
+   "size": 814,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/skill_draft.md",
+   "sha256": "03cc1261ca45ed8f3ebf4ba06d80935dd732239a91c278f0ec29880e5aafef38",
+   "size": 2618,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/stop_summary.md",
+   "sha256": "3de35648458676182043ad7351a8043140918fc68e774acbb6b961d84063910e",
+   "size": 1809,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/task_stages.md",
+   "sha256": "8ca93baad174f9d3a7d905489d1a140aa34ddb658631226cf394f4d1b2d361b0",
+   "size": 1175,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/teach_skill.md",
+   "sha256": "538819ef8cfe29d18235309629da8f6b9a48fc3dfaff89c12d5e73eb245a4129",
+   "size": 2290,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/user_screen.md",
+   "sha256": "9b5221f1caa1e851b239fca8a8dc1a66c21b865148eb2349d5e31e21882cd01a",
+   "size": 302,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/verifier.md",
+   "sha256": "7e4c98105a059e9df015c0e223fb72561b71d46ebdc81d0610573d0f40f8f330",
+   "size": 7588,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/roles/view_image.md",
+   "sha256": "92e17b7060d60269282a90f0bd9e602f93b41189ae464754dd3396da0136e89c",
+   "size": 329,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/system/group_member.md",
+   "sha256": "3968387715f3ddb84fc54c4bed5448064523c6f8fea8d5a9feb2f649b97ebe97",
+   "size": 599,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/system/group_owner.md",
+   "sha256": "c384b63dad0108d7a8a05e9db122ae948d178012ddf3a3c1c8c0ca707c094a7d",
+   "size": 304,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/system/identity.md",
+   "sha256": "bca71a7feade21ddf26bbb2ad6b006d04bf2b3b966f2a034fe7b766004072432",
+   "size": 1172,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/system/principles.md",
+   "sha256": "cf3be4ca46effaa93a6f17659d0c15b0f80a8832c88f39c959fcb4a7eb8627f3",
+   "size": 21320,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/ask_user.md",
+   "sha256": "a83a402a9715f2de7a72f425faf752652aaafe82bc5bb72ed7cb736b22c8ac76",
+   "size": 679,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/audio_generate.md",
+   "sha256": "f202100fa8c22fdb4811bbafd9b720764dd54d240c7f649f3b54d135d9322a5c",
+   "size": 485,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/audio_save.md",
+   "sha256": "a0164b67d0e1aa5cf40d333c2bf9a2d77f5b4572d0ecd41df51eee8aa542096f",
+   "size": 403,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/audio_transcribe.md",
+   "sha256": "cbadf6a043ac9afa87d84880490901da49d58dad57388c5d62906b292f77e82f",
+   "size": 493,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/channel_send_owner.md",
+   "sha256": "8ea93a2412227300bc6b538d386d647f01f9995c0c2ad837eac767427a76c68c",
+   "size": 470,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/clear_text.md",
+   "sha256": "f29ac40038af6702f11c88547073761e7fcbe2edce18d13336cab83b0b3521ec",
+   "size": 163,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/connector.md",
+   "sha256": "de721653da69d8f36d28c08d465ef751aa914cfaa52ae6825a0f94eb12cc9267",
+   "size": 1997,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/copy_device_file.md",
+   "sha256": "b332b46fefe221866949be708947d52cf148891411fd4bf675307cde7c5f66fe",
+   "size": 273,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/copy_media_to_workspace.md",
+   "sha256": "b6172f347d6345e3d41f894ba9a9cee748f079ce3604c8c3d008d81b8cc09d02",
+   "size": 502,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/describe.md",
+   "sha256": "b6509bbcbb366978a5633f30d5f3178cce424ab5e170fbe90415a7074d29426b",
+   "size": 425,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/diagnose.md",
+   "sha256": "5fe45eec26d6d20f97abde1f73d2b99ee1a2de80c0fcbfc56e75090944969747",
+   "size": 205,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/do_each.md",
+   "sha256": "32d0fd1f20a57fbbf2ff7f726b0208d38c0d2e95f38784bd3f1a03484200980b",
+   "size": 1128,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/do_steps.md",
+   "sha256": "0f00dbcce65088775b7dca4771daeb2ca4d80b6e6cfbd03418be6525be0688c0",
+   "size": 1527,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/edit_file.md",
+   "sha256": "842f84df1146bcd9339f427614899d27af1a043fc77789da2fd87fb142011ede",
+   "size": 545,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/end_not_done.md",
+   "sha256": "0910cd46a497e77eb5e73008708ce24b82a56f72d7ace405ad005719b0b66965",
+   "size": 384,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/find_visually.md",
+   "sha256": "6470723b6b68bd9c3d4b0d9a197c58a61b1222bef5cd5543f6671e4fda9316a4",
+   "size": 488,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/followup.md",
+   "sha256": "6e34811ce6fab4d5e563a08a786bf6f1b9cb130c6e8d0dc5ba3f4f1060320cc9",
+   "size": 3167,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/hand_to_user.md",
+   "sha256": "786717b74f576895e901c1e0305d07675cdf719219e8852ddca75cb55314a714",
+   "size": 1016,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/handle_obstacle.md",
+   "sha256": "614a36d6529e9dba675266b2402a2705b6cfd1c16762e01b3980cc28b3c5d8cc",
+   "size": 253,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/history_read.md",
+   "sha256": "289bbd725a2eb3396de43d9fa71f82ee79b7471f27c40a35eeb7b62024be1bc9",
+   "size": 647,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/image_edit.md",
+   "sha256": "c9927fce5ca528ef69a4a55c70c8d8a9b07f734f991b774bf45d7ff07b231ed7",
+   "size": 624,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/image_generate.md",
+   "sha256": "634fc1ca30512e1a7d4bef90fd68b0723f7c40555310df7e62b2acfb9ee2ab5b",
+   "size": 574,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/image_save.md",
+   "sha256": "0b09a897fad65db94f0b32d12aa4b55535d59d85638d47b5e9f2ced356bbf158",
+   "size": 311,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/job_output.md",
+   "sha256": "77c1116238dad834e57e4a8b09df2f331844b62aa8158a7dcc487d56f81b3d6e",
+   "size": 415,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/job_status.md",
+   "sha256": "b6dad944f9408bd1cbe3570a118c6705a65c32a311b07ed7eaa1993e002cc806",
+   "size": 215,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/job_stop.md",
+   "sha256": "9ab95ad5b5e13e0ab71f66577a4126c84ea4d5dd0cd9d0ec25db95817bed48b4",
+   "size": 180,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/knowledge_read.md",
+   "sha256": "96a481613187777591e66f1cce38e83071eb460cb4717fe57c56b81af093bbe5",
+   "size": 320,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/knowledge_search.md",
+   "sha256": "04be293c34418d934bd1252f6e3a82f012d0c7660d719419d5952d0a0cfeab54",
+   "size": 244,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/list_device_directory_hints.md",
+   "sha256": "ea49182cc0d015844b40091e9b3febbefddba4557527659b02ebf586cea57f25",
+   "size": 149,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/list_device_files.md",
+   "sha256": "35603d80be1a6c919dd482939d59a3e3095c02e285ea4904bd19e0a3c5a602ad",
+   "size": 187,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/list_elements.md",
+   "sha256": "18b664e0a2d77d50ce828040220523c3bebc510830c5dca8dae7b5a90cf9768a",
+   "size": 340,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/list_files.md",
+   "sha256": "aae74a6269221e015d5795fd4c01fdca2490b368a12c0c5f009b4b36a8bb03d8",
+   "size": 360,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/list_folder_files.md",
+   "sha256": "7ef7f25d75cfcf58968c436a2f8a70dd64ed69023c631fc76b248e4729d17865",
+   "size": 392,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/memory_edit.md",
+   "sha256": "92423d89d0ce6225f1aa03c5494bd9c88b8d8598bd44697d97ee1647f8946f1e",
+   "size": 665,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/memory_save.md",
+   "sha256": "586bdd050cac888525716b0b900e03c6ca39e6a83d40832e11e362079951ec98",
+   "size": 1195,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/memory_search.md",
+   "sha256": "41d7c61a095e21cb087ddd22aefbe981f5a744e2c01c6cb2ae4ccbc659fa4a44",
+   "size": 264,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/mika_confirm_login.md",
+   "sha256": "e48e172409a86fceec24ef95f5b0d49f363fe8691823cbbba3f239ca1e191d70",
+   "size": 219,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/mika_copy.md",
+   "sha256": "36ac0df004bb2cc86e026a2a1432a2275d6251c0225f71cb32969f76f7b60299",
+   "size": 151,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/mika_favorites.md",
+   "sha256": "1f45eb74155a355d549e6abb42a77c8dcd2c22eaa218b4488bd79f05f7998542",
+   "size": 193,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/mika_login_site.md",
+   "sha256": "36bfdba9294b82e3ccb0dfe420e042ca282c1259fb679a9499dbade9ad6aa855",
+   "size": 253,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/mika_notify.md",
+   "sha256": "b463cc10342d9358991e45ac075778f29fa7978ed92cd99eac60a3f7f93f5ca5",
+   "size": 295,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/mika_open_file.md",
+   "sha256": "5467f9e16a297586c98c0f1e6b959cfb312e43cabdd2fa05630785760d29d848",
+   "size": 341,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/mika_open_in_browser.md",
+   "sha256": "bd2c3720b6cb67901594b1d89c6ccb7c6e12d4735a1ebdff57fa9403f786a74a",
+   "size": 267,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/mika_open_screen.md",
+   "sha256": "cedd489fb5752ffc01aa76f9c6e32d4b0eec72942eef9f4bdc00c283adc61e0b",
+   "size": 454,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/mika_search_in_browser.md",
+   "sha256": "a18d1b56391353b382398fa12c3d1070070dc2833781c9d9b7e3e64e6599b2d6",
+   "size": 232,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/mika_sites.md",
+   "sha256": "f5b4e1135e88be239e4ed4161eef1b01d3571eac8778108ed9212c37d35adbd5",
+   "size": 262,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/mika_status.md",
+   "sha256": "acd7370f71f42a08fbe6cd4cb32c17f3d811527bfbee95aa10fa6821de4d1b50",
+   "size": 408,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/mika_user_page.md",
+   "sha256": "61328fb500288b0987516c7dbc062d78fbe47d8782b697e41bcca70b53270ddf",
+   "size": 224,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/miniapp_open.md",
+   "sha256": "17b82d60cbf0d70f487b2a5a0f7322e3a96eeeade4e15c2b73a52927242e6a65",
+   "size": 725,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/miniapp_query.md",
+   "sha256": "b8f1c490b7493391e372099f72ae2648c3172dd40c4ce330b987a1211e0c5043",
+   "size": 1368,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/miniapp_run.md",
+   "sha256": "9f5e34c3983cda7629b20d4b6f69d7d3d2d3d26e6094404fa98d8d4763210393",
+   "size": 1380,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/miniapp_save.md",
+   "sha256": "8e91ca07f43943f6719408a5cc28f9a0dd5d2faff0d88a68ec65c07ee319b475",
+   "size": 1739,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/miniapp_undo.md",
+   "sha256": "d4713bb99579a292dfceee059bba8b05e7212333c5ad459c3277b889eb24c0f6",
+   "size": 466,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/notices_read.md",
+   "sha256": "8f29c7660fff123625f4d4cbf2968a1cee574ead0e59025abe672d84f77b6754",
+   "size": 1794,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_add_calendar_event.md",
+   "sha256": "6ddf54bd7220c65a09dcfac4f9139164972396cb403600979574cb73d5ce46a9",
+   "size": 715,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_app_after_task.md",
+   "sha256": "3c03cee9be856cbf49d8c8f31a594569e14cee7179eb880f9f3919be6d243b3b",
+   "size": 710,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_back.md",
+   "sha256": "e3b1f4553999637fa6691ef027c7af9b8bb84e8114263181105a7ae350fb038d",
+   "size": 228,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_calendar_bulk_insert.md",
+   "sha256": "66b4cfb28baae2cdb15cd9275e142a9d74120ec1a36e420c4db1a4fe19c58309",
+   "size": 1052,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_call_answer.md",
+   "sha256": "919bc0230e5dafc140cb27212b295b543829eaacba25df04c92e14c7b1d844cc",
+   "size": 463,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_call_dial.md",
+   "sha256": "fd21f4ac9024d6e78efd4d4d795c8a7dd64e4f569a52d4fc9ab11bb234dfa288",
+   "size": 673,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_call_hangup.md",
+   "sha256": "318dd372de0cfd7eaff8c91df89ac177352e33b63290ad3602519b5383c6ca4b",
+   "size": 302,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_call_state.md",
+   "sha256": "7b2d37091d2d2368bf6448c981e2b2b78520a145c128ca042e96f4323f4785a0",
+   "size": 302,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_call_takeover.md",
+   "sha256": "8acee2d070abed9604d3000df9903e6c25d846091fe675e65d12c431473fa9c3",
+   "size": 221,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_clear_text.md",
+   "sha256": "0b5c4ff97a6794977557f6fc895dc31c43d3a6af52eeda51b783f392031283e6",
+   "size": 382,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_collect.md",
+   "sha256": "bbc04b9fff9f5fd583098f4f7318adfc5697c4ea21759149973b0d8d08837732",
+   "size": 585,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_data_read.md",
+   "sha256": "cf99afd525c0cbc34fcd65fa2debf6ab79f4be557ee3d7f34a2b26b4f53c8cf8",
+   "size": 1600,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_data_write.md",
+   "sha256": "e63aaec1f99d64c2c39131c0cbc39564c4ad3a2ddbb298e02218a892f378bd59",
+   "size": 1027,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_dialog.md",
+   "sha256": "50ba2b5de9ceb1dbe5b95df5404ae9ab3efa64b006e5e5e6cea14c7dd1ea2e33",
+   "size": 225,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_event.md",
+   "sha256": "bec4d3e1adf9d702107aefbb86d885937e65fd27a8ec8c915654eed9b4ecafda",
+   "size": 366,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_extract.md",
+   "sha256": "dbda217de003674997f20d7d91ec045959032e923a2c0993a028390cb603f6c9",
+   "size": 273,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_find.md",
+   "sha256": "156c02135f27a792f79a64aceb7cebae2ae66927b4bdecfa92baf870735c49a2",
+   "size": 324,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_gesture.md",
+   "sha256": "f9ede4d8891fe4139fdb79187ab0a21848e51945bcd59fd91a0cc0d676116c31",
+   "size": 256,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_launch_app.md",
+   "sha256": "c39d16383fb38429a68156638831142ff768976bfd065cba6227320912524a26",
+   "size": 1223,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_list_apps.md",
+   "sha256": "e3cc04ecb8bb41f9f6d268766348b235eddafe5da3b7b07ba88ef4c959a633c8",
+   "size": 427,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_observe.md",
+   "sha256": "129ad81471841c9a92c4e809b39acf091eb934a600a0275258aa12ff7e7da7c1",
+   "size": 585,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_open_link.md",
+   "sha256": "90512e085dbf2546a4ec91c584a60f683dc5218124e7719e232b728c5c90ce1f",
+   "size": 769,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_present_to_user.md",
+   "sha256": "61126b7274255af51b42e79013d13ad6d4d67b417dccc4c97781f3ba3d1ca840",
+   "size": 313,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_query.md",
+   "sha256": "ea604a702670fe123ed26342ab1071d663df53ac9f283663054df388d5dcc1cb",
+   "size": 423,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_run.md",
+   "sha256": "8c8fdc9c00766ed71857d04f88111beaabf76b6cb6e637e75317d531759acf83",
+   "size": 951,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_scroll.md",
+   "sha256": "0f0ef74d8a5c6f9d3772b9f0da7de85152b4ffb3fa349232f155a60027e6e58b",
+   "size": 582,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_set_alarm.md",
+   "sha256": "9964aed403490269eda8faa37c87a61baf175f4c524810273dc275fd8d908c34",
+   "size": 827,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_set_timer.md",
+   "sha256": "e4fbbfc9aa0b1266cbf4b697da7d80cd6b372f1dd97dd728a6b031124ef5ce4f",
+   "size": 300,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_set_wheel.md",
+   "sha256": "bbf642fed0ed98d3399457e0eb2efde8c8fa9b4e2e57c9b50e52eb66a180e2c1",
+   "size": 855,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_share_audio.md",
+   "sha256": "4df9935189a3f2a7e9421ec49ddeec6269c0f288a7065ad58073dc6ff3d97d9f",
+   "size": 635,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_share_image.md",
+   "sha256": "4548a75478259662056405a11bb88ad4a0d24604dc109614de8c2fc4bf20cb3b",
+   "size": 620,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_share_text.md",
+   "sha256": "bd26499d8e256c18218b5431755837a3551aa32efabafe1cead23e49c0c512c2",
+   "size": 750,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_share_video.md",
+   "sha256": "4518d97c0267ab86c81289d57aefe2f6f523e04fe325b1c25f12b94220f05135",
+   "size": 527,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_show_alarms.md",
+   "sha256": "92bdc894845bcbaf4d8a18014a5e0260c8b94e3172beca8acbcb8b31547cc5bf",
+   "size": 299,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_system_command.md",
+   "sha256": "9dccf776a349a98d8a4511b4d962bb933b84ba4967ae12801969e76a260a4182",
+   "size": 867,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_take_user_app.md",
+   "sha256": "f007f24c6a3daf0aaa1d5d426b5d0749081c88f8d95363120551543afcc7f1bd",
+   "size": 702,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_type_text.md",
+   "sha256": "38dbb31641ca423d7195bc5263608c1c6fa495f25370e515285f2316eff227a4",
+   "size": 1609,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/phone_wait.md",
+   "sha256": "f616a90bb1c8123fdb3b57b6c5539a417d1fb7bb95ec67dc65c53887b57b29c6",
+   "size": 565,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/press_key.md",
+   "sha256": "a4203ba34faebbb9a610909868c2a04e1aa78453b22a3caa4e4726c0fd466534",
+   "size": 712,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/profile_edit.md",
+   "sha256": "a3311f15f79a0c3934bd4efab80c167becff381073dc668e547b91b0d15a8a3b",
+   "size": 975,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/read_file.md",
+   "sha256": "e88273d1d8f8e9c8ffcb3ed45b578290ef9b8907ff7351005fcdad96f59fce39",
+   "size": 575,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/remote_device.md",
+   "sha256": "97055bf86ec3d299ec3b0ecf1123a804094233a7a1bd18c7ca2f495ebd791191",
+   "size": 2317,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/request_confirmation.md",
+   "sha256": "c68737bb0221aad22116b5630ecc47aeb1ab5106e84eb1f0397dba2ec7687b08",
+   "size": 1067,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/root_run_command.md",
+   "sha256": "a3a263a038bce27f0d246c159f68d9a429241057c2e67e327aff6afaa804ded9",
+   "size": 767,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/run_bundled_script.md",
+   "sha256": "449c73668c6d545d37edfe7e655cee1a47b3dd9844480967b76f4dfd80e962a8",
+   "size": 388,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/run_command.md",
+   "sha256": "60ec25076aaf9776d501e25d43a34b6ca93fa40057a1514d9e54890dc5f4b007",
+   "size": 930,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/schedule_task.md",
+   "sha256": "73407ef99704c775a8fcaa8ea678e15afc4926eaf818dd518abae740c1d8fd4d",
+   "size": 3359,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/screenshot.md",
+   "sha256": "7808c27ce150196b4ce574e55deb4bf8c64c8353ebd65d651a445002330f8b23",
+   "size": 304,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/scroll.md",
+   "sha256": "92f1b647f5413172dd28761e3e539e88fd126852ff0a4293577ab7a29ef00aa0",
+   "size": 380,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/search_device_files.md",
+   "sha256": "fbf64874c816407e20b7ed21b6841da4136489fcaf6d5a1c64aca5217add64f6",
+   "size": 243,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/search_files.md",
+   "sha256": "25e55ab23506b880f05bcd2bc81a6d37c58db5845e52404b2e00b16754cc5762",
+   "size": 153,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/settings_list.md",
+   "sha256": "ca51c67fdbf32d9381994e9f2b712e76fbc6c7c882b9508f690d225cf1817ad0",
+   "size": 387,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/settings_set.md",
+   "sha256": "9c18e0b3af8e2633ae4c464d7c2a4ffd303c3521a0514eb24a959e3e14fdf6b9",
+   "size": 474,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/share_file.md",
+   "sha256": "f5c27ee0e11abaa7f304afb216bf30dfa12c0069c312ab3e091f3ad467cf08d3",
+   "size": 821,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/skill_import.md",
+   "sha256": "f66a8e3b67dfb2652c97b711b87b06d5bba0d70418eba01ac873e61daaae8034",
+   "size": 959,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/skill_read.md",
+   "sha256": "37c1988e9e4d52b025d01e0528b5884a9528f63bcd0920a3e743abb7ed4bcc1d",
+   "size": 311,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/skill_save.md",
+   "sha256": "fabcd62847cc340d5c08d4b27f410529a80c5af7bddbe3b98af0dc44771d809e",
+   "size": 1089,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/skill_search.md",
+   "sha256": "d329ad605779ae3dc044b6e93c997a4fe07004d25d15686cba89c305127aaded",
+   "size": 172,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/sms_send.md",
+   "sha256": "82249abbe91eb257c10eab8d135cc07feff7f0850ce8a4f8165bc7468e804a00",
+   "size": 267,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/spawn_agent.md",
+   "sha256": "f1082a4395e919ff90a5c65aae15453122b3523cda17e2b7ee1d6f1e57de0678",
+   "size": 732,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/speak.md",
+   "sha256": "5c7b4bcf11ea4193fa6be31764d3c00dfbc8c5fcbac7ea6fe3e8b59d931ea758",
+   "size": 508,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/swipe.md",
+   "sha256": "5cd1a13fb91e578e098b259793d290c1d863045b398d56de14e8dca898249578",
+   "size": 604,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/tap.md",
+   "sha256": "b33defe8080cc02de9f8cae525e33a6ef8bfbebcc85a42b99b8c07f46d4fb0dd",
+   "size": 1276,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/task_memory_search.md",
+   "sha256": "384a0e6bca60fba1ccb512768c5c1bb2167061431952dae6fb6a10a252cb8adb",
+   "size": 533,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/task_memory_step.md",
+   "sha256": "e52ee8be00668efb2300905433d9588822717f1da9c4b3009f998cf96bf39a75",
+   "size": 310,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/task_memory_timeline.md",
+   "sha256": "da8722463308ce44435f1aa060576f2be42930629152505c61e42ccdce4cc7d3",
+   "size": 308,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/type_text.md",
+   "sha256": "5463fb9470870a06acc559da11eae51e3f3aeb3cd81558ad6af9aede320953db",
+   "size": 722,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/update_device_directory_description.md",
+   "sha256": "aa1d4bc17b1e26d170b5b360bc14734495d08c12365047b0198120cebbc55aa7",
+   "size": 116,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/video_frames.md",
+   "sha256": "663702d889228bc05b0d82319d5bc549c008f63fe23d514a216111dd0062f18b",
+   "size": 468,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/video_generate.md",
+   "sha256": "c0aa30d80b22a8f23c109125ff9b0ccfc09cf509217c01f725543e51c62b5636",
+   "size": 711,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/video_info.md",
+   "sha256": "48ea2e7989a370cf86cfde514919b53cbb744871443640f0c109cfbbb2fa6865",
+   "size": 229,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/video_save.md",
+   "sha256": "f554b0d1937d575490ec64e8c5943d71ecf662d7483e43955c75d760d732fd4f",
+   "size": 204,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/view_image.md",
+   "sha256": "18bdf2fd15b982f9bce00ecf7b20ddca0568ffb2bfc774e682e929b24f2ce7e0",
+   "size": 342,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/view_past_screens.md",
+   "sha256": "23758f09bf984990e91eaf6cf642f7fb6000cf0035452d101abe682b12b85a96",
+   "size": 454,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/view_user_screen.md",
+   "sha256": "1127c39bb6ea80ec04d179e779e7d7d37054343b531d053cfa913aedb0defae1",
+   "size": 436,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/wait.md",
+   "sha256": "e22a8629acbe412d7caf2f6fb5fbd187b17f6da353db844a929c51649808a8a9",
+   "size": 59,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/web_back.md",
+   "sha256": "19d71d0d68c45c8f90b19c9e9ab3d0ad50cd0e21aaf75d6201b618e9f64ed85c",
+   "size": 387,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/web_capture.md",
+   "sha256": "381fa26e84867063c5c705e278f9a83ed9779928a2b65b888de967458acb1fa0",
+   "size": 598,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/web_downloads.md",
+   "sha256": "96ff3a3ff834d94351ef4c8379e2475086470fe5ca68942acc0b2f20fcd1131b",
+   "size": 157,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/web_evaluate_js.md",
+   "sha256": "0c09e8dbaf92a7970ac5dde102b588af0fd9973106af883fa4c064cd637eecfd",
+   "size": 1385,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/web_fetch.md",
+   "sha256": "0c9a52282137ce7c65ef9f1abe5e939acfb391f8ae6bb4aca022e6291a9ae03a",
+   "size": 688,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/web_interact.md",
+   "sha256": "062e855b0b4963513df4ca29bffc6a82ef87165742c1d2c190f8df41906f2aae",
+   "size": 1292,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/web_keep_open.md",
+   "sha256": "12dbb836f9b6fc4c5e946532057ad460f38028439faaf1dd5868dbf9431b2cfa",
+   "size": 510,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/web_navigate.md",
+   "sha256": "3feff0163d3432d3b002f688ca011f2d3ec1acea59a61503c34633669ee53abe",
+   "size": 629,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/web_observe.md",
+   "sha256": "3ffd3ceaa2ad023aa77f11aaa7241535f84a8295d824c3fa045cc004b81a31ca",
+   "size": 449,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/web_read_page.md",
+   "sha256": "fc26d6223a8256f88a2f413b13a4aeb2b160f8616037a1ecd15ea347c9dd92c2",
+   "size": 1175,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/web_run_site_command.md",
+   "sha256": "bac2c80c0d717aa5671a1bef179d1d464fa5d2c51e9861a47c9ac541f15e35bc",
+   "size": 521,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/web_script.md",
+   "sha256": "1e9a5eb5d0150476c70bbea70195975c9b80b69ce474e3be653b95dc90beae23",
+   "size": 1707,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/web_search.md",
+   "sha256": "c78917bff08b7bd5ff714f237419b3471cf9389603bf30172d9adaabb6d5a9a9",
+   "size": 526,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/web_site_mode.md",
+   "sha256": "4f2fffb11cf6c8016258180b44cf0bc45bcad6ae5813d01120261c7a1507cac1",
+   "size": 292,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/web_tabs.md",
+   "sha256": "9fa701f52acedbec5d6f9aea6da592d8d63b51b17fecc884c2af53aa44d54ef6",
+   "size": 99,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/web_upload.md",
+   "sha256": "8aa50d8f9b0720ae654c657d3a312b935172ab212abe6f9ff7440a48dabde5a1",
+   "size": 299,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/web_wait_for.md",
+   "sha256": "91eb51460f5b1f138a59b5dc11ecd4c55712b06bae742ba79990ac294bcd9d85",
+   "size": 421,
+   "kind": "prompt"
+  },
+  {
+   "path": "prompts/tools/write_file.md",
+   "sha256": "c1c273c1c041e13e0143a82952b2c51726f7ebbe3d3dec02e5a72578fde12677",
+   "size": 446,
+   "kind": "prompt"
+  },
+  {
+   "path": "skills/app-functions/SKILL.md",
+   "sha256": "bad7bc1f53273b81d8666eeacefcfa0fb60cf3234f5b212ba380fd78fa6667b2",
+   "size": 2196,
+   "kind": "skill"
+  },
+  {
+   "path": "skills/configure-mika/SKILL.md",
+   "sha256": "31a2754dfefdb2fc2b298842c231cf29d224327c150983c80f26dd5077e8c372",
+   "size": 1879,
+   "kind": "skill"
+  },
+  {
+   "path": "skills/content-transcribe/SKILL.md",
+   "sha256": "83737e92fadbc57c20df07296969824c24d51f5023cd496766f5926d17694ca9",
+   "size": 2516,
+   "kind": "skill"
+  },
+  {
+   "path": "skills/content-transcribe/references/transcript-output-formats.md",
+   "sha256": "bbd7bb15518ecf353d1b26ed8c25a24ee471d0bc7a6dc510b8f8a6153d2dc9e8",
+   "size": 1236,
+   "kind": "skill"
+  },
+  {
+   "path": "skills/documents/SKILL.md",
+   "sha256": "f5cfa97a04bab6fcbfba4b654c9a59018dd339eea83b260ace47928e3abf230c",
+   "size": 2193,
+   "kind": "skill"
+  },
+  {
+   "path": "skills/documents/scripts/extract_pdf.py",
+   "sha256": "41c2e2b51cd23173e0891084d0cd93d54e300e5fd571876740de36ac5968817c",
+   "size": 3963,
+   "kind": "skill"
+  },
+  {
+   "path": "skills/documents/scripts/manifest.json",
+   "sha256": "010bf7bf1102f06e20b29b8b63e0ceedf5b7e6856cb76f67ae8f9e2fa74515cf",
+   "size": 87,
+   "kind": "skill"
+  },
+  {
+   "path": "skills/info-research/SKILL.md",
+   "sha256": "75f1bd627136a4e022625f7701fef19f07665b0b52718e0f524997cbf61129c2",
+   "size": 2841,
+   "kind": "skill"
+  },
+  {
+   "path": "skills/messaging/SKILL.md",
+   "sha256": "030ef07f6708cea769889a039ee7fcaf8ec3d036032692b83006dc84d99886c9",
+   "size": 2194,
+   "kind": "skill"
+  },
+  {
+   "path": "skills/miniapp-authoring/SKILL.md",
+   "sha256": "a401851c02404542e5b31e34777e4a4f54c5098b2c5863a60a3216926b37951e",
+   "size": 17507,
+   "kind": "skill"
+  },
+  {
+   "path": "skills/miniapp-authoring/examples/ledger.json",
+   "sha256": "1b130177d21c0f3e7855097fc60cf1a2a636c7d5886b2e67d50bd0d9e261b15c",
+   "size": 2559,
+   "kind": "skill"
+  },
+  {
+   "path": "skills/miniapp-authoring/examples/parcel-codes.json",
+   "sha256": "c618f681172022db727890b9c0390f4ef7a8e97fd5cbba8b2c224fa05efe681e",
+   "size": 2123,
+   "kind": "skill"
+  },
+  {
+   "path": "skills/miniapp-authoring/examples/price-watch.json",
+   "sha256": "6305270f2fc6da609f90cedba92d8ec7ea6999d92c8ea551b3e4e9cf1cb75c62",
+   "size": 3622,
+   "kind": "skill"
+  },
+  {
+   "path": "skills/skill-authoring/SKILL.md",
+   "sha256": "960e80427ba35fa321ca197084d06b26a7d28ce321ae59500398d7fc5596b231",
+   "size": 4544,
+   "kind": "skill"
+  }
+ ]
+}

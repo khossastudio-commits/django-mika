@@ -2,6 +2,7 @@ package com.wangzan101.mika.download
 
 import com.wangzan101.mika.about.UpdateMirror
 import com.wangzan101.mika.voice.ondevice.VoicePackCatalog
+import org.junit.Assert.assertEquals
 import org.junit.Assert.fail
 import org.junit.Test
 import java.io.File
@@ -37,6 +38,26 @@ class DownloadUrlsTest {
             // 语音包的上游主机不能拿来当更新包的官方地址。
             "https://huggingface.co/x/y/resolve/bb53ee204431c90d314c1cc08d28d23e5b7927cc/Mika.apk",
         )) rejects { DownloadUrls.requireTrusted(url, url, mirrors, ".apk") }
+    }
+
+    /** Django Mika: repo por omissão e repo configurado aceites; upstream continua (voz). */
+    @Test fun acceptsDefaultConfiguredAndUpstreamRelease() {
+        val fork = "https://github.com/khossastudio-commits/django-mika/releases/download/v2.0.77/Django-Mika.apk"
+        DownloadUrls.requireTrusted(fork, fork, mirrors, ".apk")
+        // Upstream continua aceite (pacotes de voz alojados lá).
+        DownloadUrls.requireTrusted(release, release, mirrors, null)
+        val previous = DownloadUrls.configuredRepoSlug
+        try {
+            DownloadUrls.configuredRepoSlug = "some-owner/some-repo"
+            val configured = "https://github.com/some-owner/some-repo/releases/download/v1/app.apk"
+            DownloadUrls.requireTrusted(configured, configured, mirrors, ".apk")
+            // Slug inválido não alarga a lista: cai para o por omissão.
+            DownloadUrls.configuredRepoSlug = "not a slug"
+            assertEquals("khossastudio-commits/django-mika", DownloadUrls.configuredRepoSlug)
+            rejects { DownloadUrls.requireTrusted(configured, configured, mirrors, ".apk") }
+        } finally {
+            DownloadUrls.configuredRepoSlug = previous
+        }
     }
 
     @Test fun packAcceptsReleaseAndMirrorPrefix() {

@@ -1,5 +1,6 @@
 package com.wangzan101.mika.core.prompt
 
+import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -11,15 +12,44 @@ import java.util.concurrent.ConcurrentHashMap
 object Prompts {
     private val cache = ConcurrentHashMap<String, String>()
 
-    /** 资源原文(去掉首尾空白)。 */
-    fun read(path: String): String = cache.getOrPut(path) {
-        // Recurso em falta nunca derruba o processo (crash Honor 2026-12-17): fallback mínimo.
-        val stream = Prompts::class.java.getResourceAsStream("/prompts/$path")
-        if (stream == null) {
-            System.err.println("MikaPrompts missing prompts/$path, using fallback")
-            "Ferramenta disponível. Use com cuidado e confirme antes de acções que alteram estado."
-        } else stream.bufferedReader(Charsets.UTF_8).use { it.readText() }.trim()
+    /**
+     * Overlay opcional de prompts actualizados remotamente (ver ContentUpdates no módulo app):
+     * directório que espelha `prompts/` (ex.: `filesDir/updates/content/prompts`).
+     * Null (omissão) = comportamento idêntico ao de sempre, só classpath.
+     * Quem muda isto tem de chamar [clearCache] a seguir, senão o que já foi lido fica em cache.
+     */
+    @Volatile var overlayDir: File? = null
+
+    /** Esquece o que já foi lido; a próxima leitura volta a procurar overlay → classpath. */
+    fun clearCache() = cache.clear()
+
+    /** Um prompt do overlay só conta se for ficheiro regular dentro do directório, de tamanho razoável e não vazio. */
+    private fun overlayText(path: String): String? {
+        val dir = overlayDir ?: return null
+        return runCatching {
+            val root = dir.canonicalFile
+            val file = File(root, path).canonicalFile
+            // canonical resolve ".." e links: fora do directório nunca é lido.
+            if (!file.path.startsWith(root.path + File.separator)) return null
+            if (!file.isFile || file.length() !in 1..MAX_OVERLAY_BYTES) return null
+            file.readText(Charsets.UTF_8).trim().takeIf { it.isNotEmpty() }
+        }.getOrNull()
     }
+
+    /** 资源原文(去掉首尾空白)。Com overlay instalado, o overlay vence o classpath. */
+    fun read(path: String): String = cache.getOrPut(path) {
+        overlayText(path) ?: run {
+            // Recurso em falta nunca derruba o processo (crash Honor 2026-12-17): fallback mínimo.
+            val stream = Prompts::class.java.getResourceAsStream("/prompts/$path")
+            if (stream == null) {
+                System.err.println("MikaPrompts missing prompts/$path, using fallback")
+                "Ferramenta disponível. Use com cuidado e confirme antes de acções que alteram estado."
+            } else stream.bufferedReader(Charsets.UTF_8).use { it.readText() }.trim()
+        }
+    }
+
+    /** Maior prompt aceite do overlay; o manifesto de actualização impõe o mesmo limite por ficheiro. */
+    private const val MAX_OVERLAY_BYTES = 512L * 1024
 
     fun system(name: String): String = read("system/$name.md")
 

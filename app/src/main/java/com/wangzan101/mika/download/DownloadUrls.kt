@@ -2,6 +2,7 @@ package com.wangzan101.mika.download
 
 import com.wangzan101.mika.about.MikaLinks
 import com.wangzan101.mika.about.UpdateMirror
+import com.wangzan101.mika.about.UpdateSource
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
@@ -13,9 +14,32 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
  * - 语音包([suffix] 为空):官方地址是清单给出的 Release 地址或上游地址,调用方传入这个文件的精确地址。
  *   Release 地址同样是 Mika 仓库的发布附件;上游地址只认 HuggingFace 固定提交(`/resolve/<提交>/`),
  *   以及清单里单独写明、同样固定提交的 GitHub 原始文件(许可证原文)。镜像只镜像 GitHub 发布附件。
+ *
+ * Django Mika:「Mika 仓库」= fonte de actualizações configurada
+ * ([configuredRepoSlug], por omissão o repo do fork) OU o repo upstream
+ * ([MikaLinks.UPSTREAM_SLUG]) — os pacotes de voz continuam alojados no
+ * upstream, por isso ele não sai da lista (nada removido). O APK de
+ * actualização continua a passar pela verificação de assinatura/versão do
+ * ApkUpdater, venha de qual dos dois vier.
  */
 object DownloadUrls {
-    private val release = "${MikaLinks.RELEASES}/download/".toHttpUrl()
+    /**
+     * Slug `owner/repo` da fonte de actualizações configurada. Este object
+     * não tem Context, por isso quem tem (MikaApp no arranque, ApkUpdater ao
+     * ser criado) escreve aqui o valor lido de [UpdateSource]. Um slug
+     * inválido cai para o por omissão em vez de alargar a lista.
+     */
+    @Volatile
+    var configuredRepoSlug: String = UpdateSource.DEFAULT.slug
+        set(value) {
+            field = UpdateSource.parse(value)?.slug ?: UpdateSource.DEFAULT.slug
+        }
+
+    /** Prefixos `…/releases/download/` aceites, lidos a cada chamada (a fonte pode mudar). */
+    private fun releasePrefixes(): List<HttpUrl> =
+        listOf(configuredRepoSlug, MikaLinks.UPSTREAM_SLUG).distinct()
+            .map { "https://github.com/$it/releases/download/".toHttpUrl() }
+
     private val commit = "[0-9a-f]{40}"
     /** 上游主机和它的固定提交路径形式:`/<作者>/<仓库>/resolve/<提交>/…`、`/<作者>/<仓库>/<提交>/…`。 */
     private val upstream = mapOf(
@@ -23,12 +47,17 @@ object DownloadUrls {
         "raw.githubusercontent.com" to Regex("/[^/]+/[^/]+/$commit/.+"),
     )
 
-    /** [url] 是 Mika 仓库的 HTTPS 发布附件,且以 [suffix] 结尾(不分大小写;为空不限)。 */
+    /**
+     * [url] 是 Mika 仓库的 HTTPS 发布附件,且以 [suffix] 结尾(不分大小写;为空不限)。
+     * Aceita o repo configurado ([configuredRepoSlug]) e o upstream; o
+     * owner/repo compara sem maiúsculas/minúsculas, como o GitHub.
+     */
     fun requireRelease(url: String, suffix: String?) {
         val parsed = url.toHttpUrl()
         requireHttps(parsed)
-        require(parsed.host == release.host)
-        require(parsed.encodedPath.startsWith(release.encodedPath))
+        require(releasePrefixes().any {
+            parsed.host == it.host && parsed.encodedPath.startsWith(it.encodedPath, ignoreCase = true)
+        })
         requireSuffix(parsed, suffix)
     }
 
@@ -53,7 +82,7 @@ object DownloadUrls {
 
     private fun requireOfficialPackUrl(url: String) {
         val parsed = url.toHttpUrl()
-        if (parsed.host == release.host) return requireRelease(url, null)
+        if (parsed.host == "github.com") return requireRelease(url, null)
         requireHttps(parsed)
         val path = requireNotNull(upstream[parsed.host]) { "not a trusted voice-pack host" }
         require(parsed.query == null && parsed.fragment == null)

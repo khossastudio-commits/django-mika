@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_title">Actualizações</string>
+    <string name="updates_entry_purpose">App, skills e prompts</string>
+    <string name="updates_current">Versão instalada: %1$s</string>
+    <string name="updates_source">Fonte: %1$s</string>
+    <string name="updates_check_now">Verificar agora</string>
+    <string name="updates_checking">A verificar…</string>
+    <string name="updates_up_to_date">Está na versão mais recente que a fonte publica.</string>
+    <string name="updates_new_version">Nova versão: %1$s</string>
+    <string name="updates_last_check">Última verificação: %1$s</string>
+    <string name="updates_never">nunca</string>
+    <string name="updates_auto">Descarregar automaticamente em Wi-Fi</string>
+    <string name="updates_auto_note">Descarrega sozinho; instalar pede sempre a sua confirmação.</string>
+    <string name="updates_content_title">Skills e prompts</string>
+    <string name="updates_content_applied">Conteúdo aplicado: %1$s</string>
+    <string name="updates_content_bundled">Conteúdo do APK (sem actualização aplicada)</string>
+    <string name="updates_content_check">Verificar skills e prompts</string>
+    <string name="updates_content_none">Skills e prompts estão actualizados.</string>
+    <string name="updates_content_changes">%1$d ficheiros mudaram, %2$d removidos.</string>
+    <string name="updates_content_conflicts">%1$d ficheiros têm edições suas e não serão sobrescritos sem confirmação extra.</string>
+    <string name="updates_content_apply">Aplicar actualização</string>
+    <string name="updates_content_apply_force">Aplicar mesmo sobrescrevendo as minhas edições</string>
+    <string name="updates_content_rollback">Repor geração anterior</string>
+    <string name="updates_content_done">Aplicado: %1$s</string>
+    <string name="updates_error">Não deu: %1$s</string>
+    <string name="updates_source_edit">Repositório (dono/repo)</string>
+    <string name="updates_source_save">Guardar fonte</string>
+    <string name="updates_source_invalid">Fonte inválida. Use dono/repo, por exemplo khossastudio-commits/django-mika.</string>
+    <string name="updates_source_saved">Fonte guardada. Entra em vigor ao reabrir o app.</string>
+</resources>

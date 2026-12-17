@@ -19,6 +19,7 @@ class ActivateAllTest {
         locationGrant = LocationGrant.Fine,
         locationServicesOn = true,
         microphoneGranted = true,
+        canInstallPackages = true,
     )
 
     private fun state(s: ActivateStatus, item: ActivateItem) =
@@ -26,10 +27,10 @@ class ActivateAllTest {
 
     /** Honor Android 8 com tudo activo: a cápsula não precisa de canDrawOverlays. */
     @Test
-    fun allOnCountsSixOfSixAndEmuiStaysOut() {
+    fun allOnCountsSevenOfSevenAndEmuiStaysOut() {
         val rows = ActivateAll.rows(ready)
-        assertEquals(7, rows.size)
-        assertEquals(6 to 6, ActivateAll.summary(rows))
+        assertEquals(8, rows.size)
+        assertEquals(7 to 7, ActivateAll.summary(rows))
         assertEquals(ActivateState.Unknown, state(ready, ActivateItem.EmuiAutostart))
         assertEquals(ActivateState.On, state(ready, ActivateItem.Capsule))
         assertFalse(ActivateAll.essentialMissing(ready))
@@ -38,7 +39,7 @@ class ActivateAllTest {
     @Test
     fun nonEmuiHasNoAutostartRow() {
         val rows = ActivateAll.rows(ready.copy(emui = false))
-        assertEquals(6, rows.size)
+        assertEquals(7, rows.size)
         assertTrue(rows.none { it.item == ActivateItem.EmuiAutostart })
     }
 
@@ -48,7 +49,16 @@ class ActivateAllTest {
         assertEquals(ActivateState.Off, state(s, ActivateItem.Accessibility))
         assertEquals(ActivateState.Off, state(s, ActivateItem.Capsule))
         assertTrue(ActivateAll.essentialMissing(s))
-        assertEquals(4 to 6, ActivateAll.summary(ActivateAll.rows(s)))
+        assertEquals(5 to 7, ActivateAll.summary(ActivateAll.rows(s)))
+    }
+
+    /** Instalar pacotes é verificável: desligado conta no total, mas não é essencial. */
+    @Test
+    fun installPackagesOffCountsButIsNotEssential() {
+        val s = ready.copy(canInstallPackages = false)
+        assertEquals(ActivateState.Off, state(s, ActivateItem.InstallPackages))
+        assertEquals(6 to 7, ActivateAll.summary(ActivateAll.rows(s)))
+        assertFalse(ActivateAll.essentialMissing(s))
     }
 
     /** Ligado nas definições mas serviço parado não conta como activo. */

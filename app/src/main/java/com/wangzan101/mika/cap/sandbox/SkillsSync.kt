@@ -34,9 +34,20 @@ object SkillsSync {
     /** 用户导入的标准技能(在用、试用的)要放进 `imported/<name>/` 的文件;MikaApp 接上个人技能存储。 */
     @Volatile var imported: () -> Map<String, ByteArray> = { emptyMap() }
 
+    /**
+     * Overlay de skills bundled actualizadas remotamente (ver ContentUpdates): chaves iguais às de
+     * [GuideCatalog.scriptFiles] (`skills/<nome>/...`), somadas ao packaged — o overlay vence o bundled.
+     * As skills importadas/pessoais do utilizador continuam a vencer o overlay: o que ele importou
+     * nunca é substituído por uma actualização remota. ContentUpdates.installOverlay liga isto.
+     */
+    @Volatile var overlay: () -> Map<String, ByteArray> = { emptyMap() }
+
     val bundled: Map<String, ByteArray> get() {
+        val over = runCatching(overlay).getOrDefault(emptyMap())
         val extra = runCatching(imported).getOrDefault(emptyMap())
-        return if (extraForTests.isEmpty() && extra.isEmpty()) packaged else packaged + extra + extraForTests
+        // Precedência: packaged < overlay (actualização) < imported (utilizador) < extraForTests.
+        return if (extraForTests.isEmpty() && extra.isEmpty() && over.isEmpty()) packaged
+        else packaged + over + extra + extraForTests
     }
 
     /**

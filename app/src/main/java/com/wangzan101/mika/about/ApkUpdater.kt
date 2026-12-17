@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Environment
 import androidx.core.content.FileProvider
 import com.wangzan101.mika.core.net.NetProxy
+import com.wangzan101.mika.download.DownloadUrls
 import okhttp3.OkHttpClient
 import java.io.File
 import java.util.UUID
@@ -41,6 +42,14 @@ class ApkUpdater(
 ) {
     private val manager = context.getSystemService(DownloadManager::class.java)
     private val prefs = context.getSharedPreferences("apk-update", Context.MODE_PRIVATE)
+
+    init {
+        // Fonte de actualizações configurada: o DownloadUrls (sem Context)
+        // passa a aceitar os releases/download desse repo. O MikaApp também
+        // o configura no arranque; repetir aqui cobre uma fonte mudada
+        // antes de o updater ser criado.
+        DownloadUrls.configuredRepoSlug = UpdateSource.current(context).slug
+    }
     private val directory: File get() = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
         ?: error("external files unavailable"), "updates")
     private val file: File? get() = prefs.getString("file", null)?.let { File(directory, it) }

@@ -2,17 +2,32 @@ package com.wangzan101.mika.about
 
 import java.net.URLEncoder
 
-/** Mika 对外的地址都在这里:仓库、问题、检查更新用的两个来源。换地址只改这一处。 */
+/**
+ * Mika 对外的地址都在这里:仓库、问题、检查更新用的两个来源。换地址只改这一处。
+ *
+ * Django Mika (fork): REPO/RELEASES/LATEST_RELEASE_API apontam por omissão
+ * para o repositório do fork ([UpdateSource.DEFAULT]); a fonte configurável
+ * vive em [UpdateSource] e é ela que o MikaApp passa ao UpdateChecker.
+ * O repositório upstream fica em UPSTREAM_* para atribuição (e porque os
+ * pacotes de voz continuam alojados lá — ver DownloadUrls).
+ */
 object MikaLinks {
-    const val REPO = "https://github.com/wangzan101/Mika"
-    const val REPO_LABEL = "github.com/wangzan101/Mika"
-    const val README = "$REPO#readme"
-    const val RELEASES = "$REPO/releases"
-    const val NEW_ISSUE = "$REPO/issues/new"
+    val REPO: String = UpdateSource.DEFAULT.repoUrl
+    val REPO_LABEL: String = "github.com/${UpdateSource.DEFAULT.slug}"
+    val README: String = "$REPO#readme"
+    val RELEASES: String = UpdateSource.DEFAULT.releasesUrl
+    val NEW_ISSUE: String = "$REPO/issues/new"
+
+    /** Repositório original do Mika (upstream), mantido para atribuição. */
+    const val UPSTREAM_SLUG = "wangzan101/Mika"
+    const val UPSTREAM_REPO = "https://github.com/$UPSTREAM_SLUG"
+    const val UPSTREAM_REPO_LABEL = "github.com/$UPSTREAM_SLUG"
+    const val UPSTREAM_RELEASES = "$UPSTREAM_REPO/releases"
+
     const val X = "https://x.com/wangzan101"
     const val X_HANDLE = "@wangzan101"
     /** 检查更新只问 GitHub 发布页(不登录,每小时有次数限制)。 */
-    const val LATEST_RELEASE_API = "https://api.github.com/repos/wangzan101/Mika/releases/latest"
+    val LATEST_RELEASE_API: String = UpdateSource.DEFAULT.latestReleaseApi
 
     /** 反馈时预先填进问题模板的设备与版本信息。 */
     data class Device(

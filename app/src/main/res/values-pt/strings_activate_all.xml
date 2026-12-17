@@ -50,6 +50,10 @@
     <string name="activate_mic_title">Microfone</string>
     <string name="activate_mic_purpose">Permite falar com o Django Mika por voz (segurar para falar, chamadas de voz).</string>
 
+    <string name="activate_install_title">Instalar apps e actualizações</string>
+    <string name="activate_install_purpose">Permite ao Django Mika instalar as suas próprias actualizações (e apps que você lhe peça para instalar), depois de você confirmar cada instalação. Sem isto, uma actualização descarregada não pode ser instalada.</string>
+    <string name="activate_install_detail">Na página que abrir, permita ao Django Mika instalar apps desconhecidas. O Android continua a pedir a sua confirmação em cada instalação.</string>
+
     <string name="activate_shell_title">Shell do telefone / ajudante</string>
     <string name="activate_shell_body_no_wireless">Não há shell/ajudante neste Android: a Depuração sem fio só chegou no Android 11, por isso não há nada para emparelhar nem ligar aqui — não a procure nas Opções do programador. O que funciona é o controlo Legacy: o Django Mika abre apps na sua tela real e, com a acessibilidade ligada, lê e opera o que está a aparecer. Você vê cada acção, e acções sensíveis continuam a pedir confirmação primeiro.</string>
     <string name="activate_shell_body_wireless_unused">A Depuração sem fio existe no Android 11, mas o ajudante e a tela virtual de fundo do Django Mika pedem Android 12+, por isso não é usada neste telemóvel — não emparelhe nada. O que funciona é o controlo Legacy: o Django Mika abre apps na sua tela real e, com a acessibilidade ligada, lê e opera o que está a aparecer.</string>

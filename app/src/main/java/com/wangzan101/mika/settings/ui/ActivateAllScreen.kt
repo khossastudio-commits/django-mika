@@ -154,6 +154,9 @@ internal fun ActivateAllScreen(
             ActivateItem.Microphone ->
                 if (s.microphoneGranted) ActivateAll.openFirst(context, ActivateAll.appDetails(context))
                 else requestMic.launch(Manifest.permission.RECORD_AUDIO)
+            ActivateItem.InstallPackages -> ActivateAll.openFirst(
+                context, ActivateAll.installPackagesSettings(context), ActivateAll.appDetails(context),
+            )
         }
     }
 
@@ -275,6 +278,7 @@ private fun ActivateItem.icon(): ImageVector = when (this) {
     ActivateItem.EmuiAutostart -> MikaIcons.Clock
     ActivateItem.Location -> MikaIcons.Pin
     ActivateItem.Microphone -> MikaIcons.Mic
+    ActivateItem.InstallPackages -> MikaIcons.Download
 }
 
 private fun ActivateItem.title(): Int = when (this) {
@@ -285,6 +289,7 @@ private fun ActivateItem.title(): Int = when (this) {
     ActivateItem.EmuiAutostart -> R.string.activate_emui_title
     ActivateItem.Location -> R.string.activate_location_title
     ActivateItem.Microphone -> R.string.activate_mic_title
+    ActivateItem.InstallPackages -> R.string.activate_install_title
 }
 
 private fun ActivateItem.purpose(): Int = when (this) {
@@ -295,6 +300,7 @@ private fun ActivateItem.purpose(): Int = when (this) {
     ActivateItem.EmuiAutostart -> R.string.activate_emui_purpose
     ActivateItem.Location -> R.string.activate_location_purpose
     ActivateItem.Microphone -> R.string.activate_mic_purpose
+    ActivateItem.InstallPackages -> R.string.activate_install_purpose
 }
 
 @Composable
@@ -331,6 +337,8 @@ private fun ActivateRow.detail(s: ActivateStatus): String? = when (item) {
         else -> stringResource(R.string.activate_location_detail_coarse)
     }
     ActivateItem.Microphone -> null
+    ActivateItem.InstallPackages ->
+        if (state == ActivateState.Off) stringResource(R.string.activate_install_detail) else null
 }
 
 private fun ActivateRow.buttonLabel(s: ActivateStatus): Int = when {

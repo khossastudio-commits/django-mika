@@ -33,6 +33,8 @@ import com.wangzan101.mika.compat.LegacyCompat
  */
 enum class ActivateItem {
     Accessibility, Notifications, Capsule, Battery, EmuiAutostart, Location, Microphone,
+    /** Instalar pacotes (actualizações do próprio Mika): «fontes desconhecidas» por app. */
+    InstallPackages,
 }
 
 /** [Unknown] = o Android não deixa verificar (arranque EMUI); não conta para o resumo. */
@@ -66,6 +68,12 @@ data class ActivateStatus(
     /** GPS/localização do telemóvel ligados (não é a permissão da app). */
     val locationServicesOn: Boolean,
     val microphoneGranted: Boolean,
+    /**
+     * PackageManager.canRequestPackageInstalls() — o interruptor real
+     * «instalar apps desconhecidas» desta app (API 26+; minSdk é 26).
+     * Sem ele, uma actualização descarregada não pode ser instalada.
+     */
+    val canInstallPackages: Boolean,
 )
 
 data class ActivateRow(val item: ActivateItem, val state: ActivateState) {
@@ -118,6 +126,9 @@ object ActivateAll {
         }))
         add(ActivateRow(ActivateItem.Microphone,
             if (s.microphoneGranted) ActivateState.On else ActivateState.Off))
+        // Verificável a sério (canRequestPackageInstalls), por isso conta no «X de Y».
+        add(ActivateRow(ActivateItem.InstallPackages,
+            if (s.canInstallPackages) ActivateState.On else ActivateState.Off))
     }
 
     /** «X de Y activos»: X = itens On, Y = itens verificáveis (Unknown fora). */
@@ -174,6 +185,10 @@ object ActivateAll {
             },
             locationServicesOn = locationServicesOn(app, sdk),
             microphoneGranted = granted(Manifest.permission.RECORD_AUDIO),
+            // API 26+ (minSdk 26): sem guarda de versão. Leitura real do sistema.
+            canInstallPackages = runCatching {
+                app.packageManager.canRequestPackageInstalls()
+            }.getOrDefault(false),
         )
     }
 
@@ -219,6 +234,15 @@ object ActivateAll {
     fun batteryOptimizationList() = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
 
     fun locationSettings() = Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+
+    /**
+     * Página «instalar apps desconhecidas» desta app (API 26+), com o
+     * package uri — a mesma que o fluxo de actualização já abre. Quem
+     * concede é o utilizador; o Android confirma cada instalação depois.
+     */
+    fun installPackagesSettings(context: Context) =
+        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+            Uri.fromParts("package", context.packageName, null))
 
     /**
      * Actividades conhecidas de Gestão de arranque Huawei/Honor (EMUI/Magic UI).

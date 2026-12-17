@@ -472,7 +472,14 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
     /** 检查更新:查到的新版本跟进程走,侧栏、设置首页、关于页的红点看同一份。 */
     val updates: com.wangzan101.mika.about.UpdateChecker by lazy {
+        // Fonte de actualizações configurável (UpdateSource; por omissão o
+        // repo do fork). As URLs ficam fixas nesta instância: mudar a fonte
+        // só entra em vigor no próximo arranque do processo.
+        val source = com.wangzan101.mika.about.UpdateSource.current(this)
+        com.wangzan101.mika.download.DownloadUrls.configuredRepoSlug = source.slug
         com.wangzan101.mika.about.UpdateChecker(java.io.File(filesDir, "update-v1.json"), BuildConfig.VERSION_NAME,
+            releaseApi = source.latestReleaseApi,
+            releasesUrl = source.releasesUrl,
             mirrorSettings = updateMirrors::snapshot,
             deviceAbis = com.wangzan101.mika.device.DeviceProfiles.identity.abis)
     }
@@ -532,6 +539,18 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         // ML Kit sem provider de arranque (crash Android 8): inicializa aqui, protegido.
         scope.launch(Dispatchers.IO) { if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) kotlinx.coroutines.delay(2_500); runCatching { com.google.mlkit.common.MlKit.initialize(this@MikaApp) }.onFailure { MikaLog.w("MikaApp", "ML Kit init failed", it) } }
         t.step("crash guard") { runCatching { com.wangzan101.mika.diag.CrashGuard.install(this) }.onFailure { MikaLog.w("MikaApp", "crash guard failed", it) } }
+        // Fonte de actualizações: o DownloadUrls não tem Context, por isso o
+        // slug configurado (UpdateSource) é-lhe entregue já no arranque,
+        // antes de qualquer download poder ser validado.
+        t.step("update source") {
+            runCatching {
+                com.wangzan101.mika.download.DownloadUrls.configuredRepoSlug =
+                    com.wangzan101.mika.about.UpdateSource.current(this).slug
+                // Skills/prompts actualizados remotamente (overlay) entram já no
+                // arranque; sem overlay aplicado, comportamento é o do APK.
+                com.wangzan101.mika.about.ContentUpdates.installOverlay(this)
+            }.onFailure { MikaLog.w("MikaApp", "update source failed", it) }
+        }
         // 发给模型的图一律转 JPEG:哪条路径没传编码器也用这一个(见 ModelImage.installed)
         com.wangzan101.mika.core.screen.vision.ModelImage.installed = com.wangzan101.mika.media.BitmapImageOps
         // 环形日志定期落盘(没有新的就不写)
