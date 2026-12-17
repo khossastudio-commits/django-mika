@@ -388,7 +388,7 @@ class ContentUpdates internal constructor(
             val base = baseRawUrl.trimEnd('/')
             for (change in check.changes) {
                 val entry = change.entry
-                val bytes = download("$base/${entry.path}", entry.size, entry.path)
+                val bytes = download("$base/${entry.path}", entry.size + 1, entry.path)
                 if (bytes.size.toLong() != entry.size) {
                     throw ContentUpdateException("${entry.path}: tamanho ${bytes.size} != manifesto ${entry.size}")
                 }
