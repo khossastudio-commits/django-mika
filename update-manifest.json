@@ -1,6 +1,6 @@
 {
  "version": "2.0.78",
- "generatedAt": "2026-12-17T17:18:20Z",
+ "generatedAt": "2026-12-17T17:18:44Z",
  "changelogPt": "Nova skill Memória: o Django Mika guarda, recupera, corrige e esquece memórias entre conversas.",
  "files": [
   {
@@ -1421,8 +1421,8 @@
   },
   {
    "path": "skills/memoria/SKILL.md",
-   "sha256": "98c17fed0a7e0aa478182d98aa35fd61199a4cffa9f435a9f68925188c0b9e4d",
-   "size": 3362,
+   "sha256": "a719dc5afaa7537a1ae4e0a1ee8edbc11259001e9fc07d72214b7deb5f8425c7",
+   "size": 3352,
    "kind": "skill"
   },
   {

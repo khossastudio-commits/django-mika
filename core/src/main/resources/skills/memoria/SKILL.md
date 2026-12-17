@@ -1,7 +1,7 @@
 ---
 name: memoria
 display: Memória
-description: Guardar, recuperar, corrigir e esquecer memórias entre conversas.
+description: Guardar, recuperar e corrigir memórias entre conversas.
 aliases: ["memória", "lembrar", "recordar", "esquecer"]
 terms: ["lembra-te", "guarda", "não te esqueças", "memória", "o que sabes de mim", "esquece"]
 ---
