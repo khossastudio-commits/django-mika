@@ -44,17 +44,35 @@ class AndroidPhoneData(
 
     private suspend fun run(kind: String, block: suspend () -> JsonObject): JsonObject = withContext(Dispatchers.IO) {
         val access = accessFor(kind)
-        shell.ensure(access)
-        ensureActive()
+        // Ler/escrever dados do telemóvel nunca pode derrubar o app: qualquer falha
+        // (incl. NoSuchMethodError/NoClassDefFoundError de APIs novas em Android
+        // antigo, ex. isLocationEnabled na API 26) vira um resultado de erro suave
+        // que o agente lê e contorna. Só o cancelamento propaga.
         try {
-            block()
+            shell.ensure(access)
+            ensureActive()
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: SecurityException) {
+                // 授权可能刚被系统或用户收回(之前「补过了」的记录已过时):不信记录再补一次、再试一次;仍不行就如实报
+                if (access == Access.None || !shell.ensure(access, recheck = true)) throw e
+                ensureActive()
+                block()
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: SecurityException) {
-            // 授权可能刚被系统或用户收回(之前「补过了」的记录已过时):不信记录再补一次、再试一次;仍不行就如实报
-            if (access == Access.None || !shell.ensure(access, recheck = true)) throw e
-            ensureActive()
-            block()
+            // Sem permissão e sem forma de a repor: o chamador (tool) traduz isto
+            // em permission_missing, como antes.
+            throw e
+        } catch (e: Throwable) {
+            failResult(
+                "phone_data_error",
+                "Reading $kind failed on this device (${e.javaClass.simpleName}: ${e.message ?: "no detail"}). " +
+                    "The app is fine; try another kind or tell the user this data is unavailable here.",
+            )
         }
     }
 
@@ -107,7 +125,8 @@ class AndroidPhoneData(
     /** 相册里一项的 uri 和显示名,与读媒体同一项权限;找不到抛异常。 */
     suspend fun mediaSource(id: String): Pair<android.net.Uri, String> = withContext(Dispatchers.IO) {
         shell.ensure(Access.Media)
-        device.mediaSource(id) ?: throw IllegalArgumentException("No media item $id; use an id from phone_data_read kind=media.")
+        runCatching { device.mediaSource(id) }.getOrNull()
+            ?: throw IllegalArgumentException("No media item $id; use an id from phone_data_read kind=media.")
     }
 
     /** 内置助手连上时一次补齐([PhoneDataAutoGrant]):返回没授上的权限。 */

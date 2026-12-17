@@ -6,7 +6,7 @@
     <string name="phone_bar_title">Phone control</string>
     <string name="phone_skip_note">You can skip this for now and just use web, files and chat; Mika will remind you the first time it needs an app.</string>
     <string name="phone_unavailable">This environment can’t operate the apps on your phone; chat, web, files and calculations work as usual.</string>
-    <string name="phone_unavailable_reason">Phone control needs Android’s Developer options and Wireless debugging, and neither is available here.</string>
+    <string name="phone_unavailable_reason">On Android 12+ phone control uses the helper paired via Wireless debugging. On Android 8–11 legacy control opens apps on your real screen and needs only the accessibility service — Wireless debugging does not exist on Android 8.</string>
     <string name="phone_step_dev">Turn on Developer options</string>
     <string name="phone_step_dev_body">In Settings › About phone, tap “Build number” 7 times.</string>
     <string name="phone_step_dev_action">Open About phone</string>
@@ -98,6 +98,7 @@
     <string name="phone_row_sub">Uses wireless debugging to control apps on a virtual screen</string>
     <string name="phone_wireless_off">Wireless debugging off</string>
     <string name="phone_connecting">Connecting</string>
+    <string name="phone_error">Error</string>
     <string name="phone_line_running">Connected and able to use apps</string>
     <string name="phone_line_running_no_usb">Connected; stops if Wi-Fi drops unless “USB debugging” is on</string>
     <string name="phone_line_not_paired">Not paired yet; set it up once before using apps</string>
@@ -233,4 +234,7 @@
     <string name="phone_computer_run">Connect to a computer with a cable and run this once</string>
     <string name="phone_computer_hint">When the phone asks “Allow USB debugging?”, tick “Always allow”</string>
     <string name="phone_computer_waiting">Waiting for the command on the computer…</string>
+    <string name="legacy_control_title">Legacy control (Android 8–11)</string>
+    <string name="legacy_control_body">On this phone Django Mika opens apps on your real screen and, with accessibility on, reads and operates what is showing. There is no background virtual screen and no Wireless debugging on Android 8 — do not look for pairing. Steps: tap the button above, open Django Mika under Accessibility (on some phones under Installed services), turn it on and allow. You will see every action on screen, and sensitive actions still ask first.</string>
+    <string name="legacy_control_ready">Legacy control ready: apps open on your real screen; accessibility reads and operates it</string>
 </resources>

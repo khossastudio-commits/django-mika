@@ -20,9 +20,10 @@ class AudioExporter(private val context: Context) {
         val display = if (name.substringAfterLast('.', "").isEmpty()) "$name.${extensionOf(mime)}" else name
         val values = ContentValues().apply {
             put(MediaStore.Audio.Media.DISPLAY_NAME, display)
-            put(MediaStore.Audio.Media.RELATIVE_PATH, "$DIRECTORY/")
+            if (android.os.Build.VERSION.SDK_INT >= 29) put(MediaStore.Audio.Media.RELATIVE_PATH, "$DIRECTORY/")
             put(MediaStore.Audio.Media.MIME_TYPE, mime)
-            put(MediaStore.Audio.Media.IS_PENDING, 1)
+            if (android.os.Build.VERSION.SDK_INT >= 29) put(MediaStore.Audio.Media.IS_PENDING, 1)
+            com.wangzan101.mika.compat.LegacyCompat.legacyDownloadData(DIRECTORY, display)?.let { put(MediaStore.MediaColumns.DATA, it) }
         }
         val uri = resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
             ?: throw IllegalStateException("MediaStore insert failed")
@@ -38,7 +39,7 @@ class AudioExporter(private val context: Context) {
                     }
                 }
             } ?: throw IllegalStateException("MediaStore openOutputStream failed")
-            resolver.update(uri, ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }, null, null)
+            if (android.os.Build.VERSION.SDK_INT >= 29) resolver.update(uri, ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }, null, null) // IS_PENDING é API 29+
         } catch (e: Throwable) {
             runCatching { resolver.delete(uri, null, null) }
             throw e
@@ -49,6 +50,7 @@ class AudioExporter(private val context: Context) {
 
     /** 删掉上次进程留下的、没写完的音乐库条目;启动时调用。 */
     fun cleanPending() {
+        if (android.os.Build.VERSION.SDK_INT < 29) return // MediaStore pendente é API 29
         val resolver = context.contentResolver
         val args = Bundle().apply {
             putString(ContentResolver.QUERY_ARG_SQL_SELECTION,

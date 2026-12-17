@@ -24,23 +24,29 @@ class PrerequisitesTest {
     }
 
     @Test
-    fun android11CanStartWithoutPhoneControl() {
-        val c = Prerequisites.check(ready.copy(sdkInt = 30), hasMainModel = true)
-        assertTrue(c.canStartTask)
-        assertTrue(c.blockers.isEmpty())
-        assertFalse(c.phoneReady)
-        assertEquals(listOf(Problem.SystemTooOld), c.problems)
+    fun android11LegacyControlReadyWithAccessibility() {
+        // Android 8–11: controlo Legacy na tela real, sem helper nem emparelhamento.
+        for (sdk in 26..30) {
+            val c = Prerequisites.check(
+                ready.copy(sdkInt = sdk, builtinShell = BuiltinShellStatus.NotPaired),
+                hasMainModel = true,
+            )
+            assertTrue(c.canStartTask)
+            assertTrue(c.blockers.isEmpty())
+            assertTrue(c.phoneReady)
+            assertTrue(c.problems.isEmpty())
+        }
     }
 
     @Test
-    fun oldAndroidDoesNotAskToSetUpUnsupportedPhoneFeatures() {
+    fun oldAndroidOnlyAsksForAccessibilityNotPairing() {
         val c = Prerequisites.check(
-            ready.copy(sdkInt = 30, builtinShell = BuiltinShellStatus.NotPaired, accessibility = AccessibilityState.Off),
+            ready.copy(sdkInt = 26, builtinShell = BuiltinShellStatus.NotPaired, accessibility = AccessibilityState.Off),
             hasMainModel = true,
         )
         assertTrue(c.canStartTask)
         assertFalse(c.phoneReady)
-        assertEquals(listOf(Problem.SystemTooOld), c.problems)
+        assertEquals(listOf(Problem.Accessibility(AccessibilityState.Off)), c.problems)
     }
 
     @Test
@@ -97,7 +103,7 @@ class PrerequisitesTest {
             assertEquals(listOf(Problem.FocusMayLeak), c.problems)
         }
         assertTrue(Prerequisites.check(ready.copy(sdkInt = 34), hasMainModel = true).problems.isEmpty())
-        assertEquals(listOf(Problem.SystemTooOld), Prerequisites.check(ready.copy(sdkInt = 30), hasMainModel = true).problems)
+        assertTrue(Prerequisites.check(ready.copy(sdkInt = 30), hasMainModel = true).problems.isEmpty())
     }
 
     @Test
@@ -180,10 +186,9 @@ class PrerequisitesTest {
             assertFalse(c.phoneReady)
             assertEquals(listOf<Problem>(Problem.PhoneHelper(s)), c.problems)
         }
-        // 安卓 12 以下只报系统太旧
-        assertEquals(
-            listOf<Problem>(Problem.SystemTooOld),
-            Prerequisites.check(ready.copy(sdkInt = 30, builtinShell = BuiltinShellStatus.NotPaired), hasMainModel = true).problems,
+        // Android 8–11 não precisa de helper: Legacy pronto com acessibilidade ligada
+        assertTrue(
+            Prerequisites.check(ready.copy(sdkInt = 26, builtinShell = BuiltinShellStatus.NotPaired), hasMainModel = true).problems.isEmpty(),
         )
     }
 

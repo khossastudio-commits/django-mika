@@ -174,6 +174,25 @@ class ModelCatalog(private val http: OkHttpClient) {
         ModelListResult.Ok(data.mapNotNull { (it as? JsonObject)?.let(::openAiModel) }.distinctBy { it.id })
     }
 
+    /**
+     * Codex 列模型:`GET {base}/models?client_version=…`,返回 `models` 表(slug/display_name/visibility,
+     * 和 ChatGPT 账号列模型同一种写法)。client_version 不带或太旧,服务端给空表。
+     * 列不出、列空时由调用方用内置清单兜底(见 CodexAuth.FALLBACK_MODELS),这里照实返回。
+     */
+    suspend fun codex(baseUrl: String, apiKey: String?, headers: Map<String, String> = emptyMap()): ModelListResult = run {
+        val base = endpoint(baseUrl, "/models") ?: return@run badUrl()
+        val url = base.newBuilder()
+            .addQueryParameter("client_version", com.wangzan101.mika.core.model.oauth.CodexAuth.CLIENT_VERSION)
+            .build()
+        val req = buildRequest {
+            Request.Builder().url(url).get().withHeaders(headers)
+                .apply { if (!apiKey.isNullOrEmpty()) headerOrReject("Authorization", "Bearer $apiKey") }.build()
+        } ?: return@run illegalKey()
+        val root = fetch(req).getOrElse { return@run it.asFailure() }
+        val data = (root["models"] ?: root["data"]) as? JsonArray ?: return@run ModelListResult.Failed(ListFailure.BadResponse)
+        ModelListResult.Ok(data.mapNotNull { (it as? JsonObject)?.let(::openAiModel) }.distinctBy { it.id })
+    }
+
     suspend fun anthropic(baseUrl: String, apiKey: String, headers: Map<String, String> = emptyMap()): ModelListResult = run {
         val base = endpoint(baseUrl.trim().trimEnd('/').removeSuffix("/v1"), "/v1/models") ?: return@run badUrl()
         val all = mutableListOf<ListedModel>()

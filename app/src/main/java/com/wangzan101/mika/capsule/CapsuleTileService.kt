@@ -72,12 +72,15 @@ class CapsuleTileService : TileService() {
         tile.label = tr(R.string.capsule_tile_label)
         tile.icon = Icon.createWithResource(this, R.drawable.ic_notification)
         tile.state = if (mode != CapsuleMode.Off && ready) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.subtitle = tr(when {
-            mode == CapsuleMode.Off -> R.string.capsule_mode_off
-            !ready -> R.string.capsule_tile_setup
-            mode == CapsuleMode.DuringTasks -> R.string.capsule_mode_tasks
-            else -> R.string.capsule_mode_always
-        })
+        // Tile.setSubtitle é API 29+; sem guarda crashava ao abrir o painel QS no Android 8
+        if (Build.VERSION.SDK_INT >= 29) {
+            tile.subtitle = tr(when {
+                mode == CapsuleMode.Off -> R.string.capsule_mode_off
+                !ready -> R.string.capsule_tile_setup
+                mode == CapsuleMode.DuringTasks -> R.string.capsule_mode_tasks
+                else -> R.string.capsule_mode_always
+            })
+        }
         tile.updateTile()
     }
 

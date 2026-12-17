@@ -7,6 +7,7 @@ import com.wangzan101.mika.core.model.oauth.AccountSession
 import com.wangzan101.mika.core.model.oauth.AccountTokens
 import com.wangzan101.mika.core.model.oauth.OauthTokenResult
 import com.wangzan101.mika.core.model.oauth.OpenRouterAuth
+import com.wangzan101.mika.core.model.oauth.CodexAuth
 import com.wangzan101.mika.core.model.oauth.XaiAuth
 import com.wangzan101.mika.core.model.ListedModel
 import kotlinx.serialization.json.buildJsonObject
@@ -17,6 +18,8 @@ import com.wangzan101.mika.settings.ProviderStore.Companion.CHATGPT_NAME
 import com.wangzan101.mika.settings.ProviderStore.Companion.XAI_NAME
 import com.wangzan101.mika.settings.ProviderStore.Companion.OPENROUTER_NAME
 import com.wangzan101.mika.settings.ProviderStore.Companion.OPENROUTER_SIGN_IN
+import com.wangzan101.mika.settings.ProviderStore.Companion.CODEX_ACCOUNT
+import com.wangzan101.mika.settings.ProviderStore.Companion.CODEX_NAME
 import com.wangzan101.mika.settings.ProviderStore.Companion.XAI_ACCOUNT
 import com.wangzan101.mika.settings.ProviderStore.Companion.get
 
@@ -83,6 +86,8 @@ fun ProviderStore.accountSession(providerId: String): AccountSession? = AccountS
 
 fun ProviderStore.xaiProvider(): Provider? = _providers.value.firstOrNull { it.kind == ProviderConfig.Kind.Xai }
 
+fun ProviderStore.codexProvider(): Provider? = _providers.value.firstOrNull { it.kind == ProviderConfig.Kind.Codex }
+
 /**
  * 登录成功:存下登录和列出的模型。同一家账号登录只有一个服务商,再登录就更新它。
  */
@@ -90,6 +95,7 @@ fun ProviderStore.connectAccount(session: AccountSession, models: List<ListedMod
     return synchronized(this) {
         val (name, kind, base) = when (session.provider) {
             XaiAuth.PROVIDER -> Triple(XAI_NAME, ProviderConfig.Kind.Xai, XaiAuth.API_BASE)
+            CodexAuth.PROVIDER -> Triple(CODEX_NAME, ProviderConfig.Kind.Codex, CodexAuth.API_BASE)
             else -> throw IllegalArgumentException("unknown account provider")
         }
         val existing = _providers.value.firstOrNull { it.kind == kind }
@@ -156,10 +162,11 @@ internal fun ProviderStore.saveRefreshed(providerId: String, before: AccountSess
 internal fun ProviderStore.accountTokensFor(providerId: String): AccountTokens = synchronized(accountTokens) {
     accountTokens.getOrPut(providerId) {
         AccountTokens(
-            account = XAI_ACCOUNT,
+            account = if (provider(providerId)?.kind == ProviderConfig.Kind.Codex) CODEX_ACCOUNT else XAI_ACCOUNT,
             refresh = { session ->
                 when (session.provider) {
                     XaiAuth.PROVIDER -> xaiAuth.refresh(session)
+                    CodexAuth.PROVIDER -> codexAuth.refresh(session)
                     else -> OauthTokenResult.Rejected("unknown", terminal = true)
                 }
             },

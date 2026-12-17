@@ -45,6 +45,9 @@
 #include <termios.h>
 #include <time.h>
 #include <unistd.h>
+#ifdef __ANDROID__
+#include <sys/system_properties.h>
+#endif
 
 #include <linux/audit.h>
 #include <linux/filter.h>
@@ -325,7 +328,9 @@ static int self_test(void)
 static int api_level(void)
 {
 #ifdef __ANDROID__
-	return android_get_device_api_level();
+	char buf[16] = {0};
+	if (__system_property_get("ro.build.version.sdk", buf) > 0) return atoi(buf);
+	return 26;
 #elif defined(MIKARUN_HOST_API_LEVEL)
 	return MIKARUN_HOST_API_LEVEL; /* 只用于在普通 Linux 上测退路 */
 #else

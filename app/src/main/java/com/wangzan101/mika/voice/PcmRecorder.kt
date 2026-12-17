@@ -104,8 +104,12 @@ class PcmRecorder(
                 if (record !== rec) return // 已被 stop/cancel
                 // 在锁里、确认还没被停掉之后才写,免得 cancel 刚归零又被这一块的音量盖回去
                 _level.value = lvl
-                // API 29 起;配置偶尔取不到时保留上次的值
-                rec.activeRecordingConfiguration?.let { _silenced.value = it.isClientSilenced }
+                // activeRecordingConfiguration/isClientSilenced são API 29+; sem guarda
+                // crashava qualquer gravação de voz no Android 8 (NoSuchMethodError).
+                // Na API 26-28 o silenciado fica como estava (false).
+                if (android.os.Build.VERSION.SDK_INT >= 29) {
+                    rec.activeRecordingConfiguration?.let { _silenced.value = it.isClientSilenced }
+                }
                 val take = if (unbounded && streaming) n else minOf(n, pcm.size - size)
                 if (!(unbounded && streaming)) {
                     System.arraycopy(buf, 0, pcm, size, take)

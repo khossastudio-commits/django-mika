@@ -33,9 +33,44 @@ internal object AssistScreen {
     private const val JPEG_QUALITY = 88
     private const val OCR_WAIT_MS = 4_000L
 
-    suspend fun build(context: Context, states: List<AssistState>, bitmap: Bitmap?): CapturedScreen? = withContext(Dispatchers.Default) {
-        val packages = states.mapNotNull(::packageOf).toSet()
-        val pkg = states.firstOrNull { it.isFocused }?.let(::packageOf) ?: packages.firstOrNull()
+    suspend fun build(context: Context, states: List<AssistState>, bitmap: Bitmap?): CapturedScreen? =
+        buildCore(
+            context,
+            packages = states.mapNotNull(::packageOf).toSet(),
+            focused = states.firstOrNull { it.isFocused }?.let(::packageOf),
+            texts = { states.flatMap { s -> s.assistStructure?.let(::texts).orEmpty() } },
+            bitmap = bitmap,
+        )
+
+    /**
+     * Caminho API 26-28: onHandleAssist(Bundle, AssistStructure, AssistContent)
+     * é o callback que o sistema chama antes da API 29 (AssistState é 29+).
+     */
+    suspend fun buildLegacy(
+        context: Context,
+        structure: AssistStructure?,
+        data: android.os.Bundle?,
+        bitmap: Bitmap?,
+    ): CapturedScreen? = buildCore(
+        context,
+        packages = setOfNotNull(
+            structure?.activityComponent?.packageName
+                ?: data?.getString(Intent.EXTRA_ASSIST_PACKAGE),
+        ),
+        focused = structure?.activityComponent?.packageName
+            ?: data?.getString(Intent.EXTRA_ASSIST_PACKAGE),
+        texts = { structure?.let(::texts).orEmpty() },
+        bitmap = bitmap,
+    )
+
+    private suspend fun buildCore(
+        context: Context,
+        packages: Set<String>,
+        focused: String?,
+        texts: () -> List<AssistText>,
+        bitmap: Bitmap?,
+    ): CapturedScreen? = withContext(Dispatchers.Default) {
+        val pkg = focused ?: packages.firstOrNull()
             ?: ScreenAccessibility.instance.value?.let { MainScreenCapture.sourcePackages(it, strict = false) }?.firstOrNull()
             ?: return@withContext null
         if (pkg == context.packageName) return@withContext null
@@ -47,8 +82,7 @@ internal object AssistScreen {
         val jpeg = ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }.toByteArray()
         // 安卓 12 以前防截屏的窗口截出来是黑的
         if (BitmapImageOps.isMostlyBlack(jpeg)) return@withContext blocked()
-        val texts = states.flatMap { s -> s.assistStructure?.let(::texts).orEmpty() }
-        var (lines, fromOcr) = AssistScreenText.lines(texts, bitmap.width, bitmap.height)
+        var (lines, fromOcr) = AssistScreenText.lines(texts(), bitmap.width, bitmap.height)
         if (lines.isEmpty()) {
             val service = ScreenAccessibility.instance.value
             if (service != null) {

@@ -137,8 +137,8 @@ fun ModelSetupScreen(
     var openDecision by rememberSaveable { mutableStateOf(false) }
     var fallbacksOpen by rememberSaveable { mutableStateOf(false) }
     var showProviders by rememberSaveable { mutableStateOf(false) }
-    // 「服务商」页里摊开的「添加服务商」目录按哪一样筛好;从别的页带着用途进来时用
-    var providersFilter by rememberSaveable { mutableStateOf<VendorFilter?>(null) }
+    // 「添加服务商」目录:开着时是哪一样的筛选;从目录点进填 Key 表单时只给这一家的预设
+    var directory by rememberSaveable { mutableStateOf<VendorFilter?>(null) }
     var formOnly by rememberSaveable { mutableStateOf<List<String>?>(null) }
     // 打开填 Key 页,只给这几个预设(一家的几个地址;本地模型两个;自定义一个),先选好 [preset]
     fun openKeyForm(presets: List<String>, preset: String) {
@@ -156,27 +156,15 @@ fun ModelSetupScreen(
         if (onOpenImage == null) return@LaunchedEffect
         showProviders = true
         val v = com.wangzan101.mika.settings.Vendors.byId(ask.vendor)
-        if (v != null && v.presets.isNotEmpty()) {
-            providersFilter = null
-            openKeyForm(v.presets, v.presets.first())
-        } else {
-            providersFilter = VendorFilter.of(ask.ability)
-        }
+        if (v != null && v.presets.isNotEmpty()) openKeyForm(v.presets, v.presets.first())
+        else directory = VendorFilter.of(ask.ability)
     }
-    // 从服务商页的目录添加成功(服务商多了一家):在选择页/上手流程里打开的服务商页收起来,回到原来那页;
-    // 从设置里进的留在服务商页看新加的这家
+    // 从目录添加成功(服务商多了一家):收起目录,回到服务商列表看新加的这家
     var providerCount by remember { mutableStateOf(ui.providers.size) }
-    LaunchedEffect(ui.providers.size, ui.formOpen) {
+    LaunchedEffect(ui.providers.size) {
         // 填 Key 页存好后留着看结果,那时不收(看完点「完成」再收)
-        if (!ui.formOpen) {
-            if (ui.providers.size > providerCount && showProviders &&
-                (onboarding || picking != null || pickingFallbackSlot != null)
-            ) {
-                showProviders = false
-                providersFilter = null
-            }
-            providerCount = ui.providers.size
-        }
+        if (ui.providers.size > providerCount && !ui.formOpen) directory = null
+        providerCount = ui.providers.size
     }
     // 表单关上(存好或返回)时忘掉「只给这一家」
     var formWasOpen by remember { mutableStateOf(false) }
@@ -191,14 +179,11 @@ fun ModelSetupScreen(
     LaunchedEffect(ui.signedInProvider) {
         val id = ui.signedInProvider ?: return@LaunchedEffect
         signInSheet = null
+        directory = null
         if (picking == null && pickingFallbackSlot == null) {
             openProvider = id
             allModels = false
             showProviders = false
-            providersFilter = null
-        } else if (showProviders) {
-            showProviders = false
-            providersFilter = null
         }
         vm.signedInShown()
     }
@@ -217,9 +202,9 @@ fun ModelSetupScreen(
             when {
                 connected != null -> { openProvider = connected.id; allModels = false }
                 v.presets.isNotEmpty() -> openKeyForm(v.presets, v.presets.first())
-                v.voice != null -> onOpenVoiceCatalog?.invoke()
-                v.search != null -> onOpenWebSearch?.invoke()
-                else -> { VideoVendorRequest.pending.value = v.id; onOpenVideo?.invoke() }
+                v.voice != null -> { directory = null; onOpenVoiceCatalog?.invoke() }
+                v.search != null -> { directory = null; onOpenWebSearch?.invoke() }
+                else -> { directory = null; VideoVendorRequest.pending.value = v.id; onOpenVideo?.invoke() }
             }
         },
         signIn = { accountsSheet = true },
@@ -238,13 +223,13 @@ fun ModelSetupScreen(
             openProvider = it
             allModels = false
         }, pickRole = { picking = it },
-        openDirectory = { providersFilter = it; showProviders = true },
+        openDirectory = { directory = it },
         directory = directoryActions.takeIf { onboarding },
         pickFallback = { pickingFallbackRole = ModelRole.Main; pickingFallbackSlot = it },
         pickRoleFallback = { r, s -> pickingFallbackRole = r; pickingFallbackSlot = s },
         clearFallback = vm::clearFallback,
         moveFallback = vm::moveFallback,
-        openProviders = { providersFilter = null; showProviders = true },
+        openProviders = { showProviders = true },
         openGroups = { groupsOpen = true },
         openFallbacks = { fallbacksOpen = true },
         next = onDone, openSpeech = onOpenSpeech,
@@ -255,22 +240,23 @@ fun ModelSetupScreen(
         setReasoningEffort = vm::setReasoningEffort, setModelContext = vm::setModelContext,
     )
     // 内部子页:标识稳定(换数据不重演动画)、带着层级(决定滑动方向)
-    // 服务商页、详情叠在打开它的那一页上面,深一层
-    val base: ModelSubPage = when {
+    // 目录、详情叠在打开它的那一页上面,深一层
+    val under: ModelSubPage = when {
+        showProviders -> ModelSubPage.Providers
         pickingFallbackSlot != null -> ModelSubPage.FallbackPick(pickingFallbackRole ?: ModelRole.Main, pickingFallbackSlot!!, fallbacksOpen)
         fallbacksOpen -> ModelSubPage.Fallbacks
         role != null -> ModelSubPage.RolePick(role)
         advancedOpen -> ModelSubPage.Advanced
         else -> ModelSubPage.Main
     }
-    val under: ModelSubPage = if (showProviders) ModelSubPage.Providers(base.depth + 1) else base
+    val listed = if (directory != null) ModelSubPage.Directory(under.depth + 1) else under
     val origin: ModelSubPage = when {
         openDecision -> ModelSubPage.Decision
         groupEditing != null -> ModelSubPage.GroupEdit(groupEditing ?: "")
         groupsOpen -> ModelSubPage.Groups
-        provider != null && allModels -> ModelSubPage.AllModels(provider.id, under.depth + 2)
-        provider != null -> ModelSubPage.Detail(provider.id, under.depth + 1)
-        else -> under
+        provider != null && allModels -> ModelSubPage.AllModels(provider.id, listed.depth + 2)
+        provider != null -> ModelSubPage.Detail(provider.id, listed.depth + 1)
+        else -> listed
     }
     // 「只给哪几个预设」跟着页面走:表单关上时会清掉,滑出去的那一页照着自己的画完
     val subPage = if (ui.formOpen) ModelSubPage.AddProvider(origin.depth + 1, formOnly) else origin
@@ -286,14 +272,8 @@ fun ModelSetupScreen(
     when (page) {
         is ModelSubPage.AddProvider -> {
             val shown = if (ui.formOpen) ui else heldUi
-            // 存好看完结果再关:从选择页/上手流程进来的,服务商页也一起收起,回到原来那页
-            val close = {
-                if (ui.saved != null && showProviders && (onboarding || picking != null || pickingFallbackSlot != null)) {
-                    showProviders = false
-                    providersFilter = null
-                }
-                vm.closeForm()
-            }
+            // 存好看完结果再关:目录也一起收起,回到服务商列表看新加的这家
+            val close = { if (ui.saved != null) directory = null; vm.closeForm() }
             BackHandler(onBack = close)
             // 标题写这一家;本地模型、自定义接口用目录里那一行的名字
             val presets = page.only ?: listOf(shown.form.preset)
@@ -318,6 +298,7 @@ fun ModelSetupScreen(
                 LaunchedEffect(p.id) { vm.ensureListed() }
                 val accountKind = when {
                     p.kind == ProviderConfig.Kind.Xai -> SignInKind.Xai
+                    p.kind == ProviderConfig.Kind.Codex -> SignInKind.Codex
                     p.signIn == ProviderStore.OPENROUTER_SIGN_IN -> SignInKind.OpenRouter
                     else -> null
                 }
@@ -400,12 +381,18 @@ fun ModelSetupScreen(
                 onSetContext = vm::setModelContext,
             )
         }
+        is ModelSubPage.Directory -> {
+            BackHandler { directory = null }
+            val added = AddedVendors(ui.providers, liveVoiceCatalog, remember(ui.providers) { searchSettings?.get() })
+            Page(ModelsCopy.ADD_PROVIDER, onBack = { directory = null }) {
+                VendorDirectoryContent(added, directory ?: VendorFilter.All, directoryActions)
+            }
+        }
         is ModelSubPage.Providers -> {
-            val close = { showProviders = false; providersFilter = null }
-            BackHandler(onBack = close)
-            Page(ModelsCopy.PROVIDERS, onBack = close) {
+            BackHandler { showProviders = false }
+            Page(ModelsCopy.PROVIDERS, onBack = { showProviders = false }) {
                 val added = AddedVendors(ui.providers, liveVoiceCatalog, remember(ui.providers) { searchSettings?.get() })
-                VendorProvidersSection(ui, actions, added, directoryActions, providersFilter ?: VendorFilter.All)
+                VendorProvidersSection(ui, actions, added, openDirectory = { directory = VendorFilter.All })
             }
         }
         is ModelSubPage.FallbackPick -> {
@@ -428,7 +415,7 @@ fun ModelSetupScreen(
                             pickingFallbackRole = null
                         }
                     },
-                    addProvider = { providersFilter = VendorFilter.Chat; showProviders = true },
+                    addProvider = { directory = VendorFilter.Chat },
                 ),
                 onBack = { pickingFallbackSlot = null; pickingFallbackRole = null },
                 titleOverride = ModelsCopy.fallbackLabel(role, slot),
@@ -457,7 +444,7 @@ fun ModelSetupScreen(
                     choose = { vm.choose(role, it); picking = null },
                     chooseGroup = { vm.chooseGroup(role, it); picking = null },
                     manageGroups = { picking = null; groupsOpen = true },
-                    addProvider = { providersFilter = VendorFilter.Chat; showProviders = true },
+                    addProvider = { directory = VendorFilter.Chat },
                 ),
                 onBack = { picking = null },
             )
@@ -473,7 +460,7 @@ fun ModelSetupScreen(
 
     if (accountsSheet) AccountsSheet(
         ui, onOpen = { accountsSheet = false; signInSheet = it },
-        openProvider = { accountsSheet = false; openProvider = it; allModels = false },
+        openProvider = { accountsSheet = false; directory = null; openProvider = it; allModels = false },
         dismiss = { accountsSheet = false },
     )
     signInSheet?.let { kind ->
@@ -511,8 +498,9 @@ private sealed class ModelSubPage(val depth: Int) {
     /** 「高级设置」:轻量模型、思考强度、上下文、备用模型、模型组、决策模型的入口。 */
     data object Advanced : ModelSubPage(1)
     data object Decision : ModelSubPage(2)
-    /** 「服务商」页(含下面摊开的「添加服务商」目录):比打开它的那一页深一层。 */
-    data class Providers(val level: Int) : ModelSubPage(level)
+    data object Providers : ModelSubPage(1)
+    /** 「添加服务商」目录:从服务商页、各用途的选择页进,比打开它的那页深一层。 */
+    data class Directory(val level: Int) : ModelSubPage(level)
     data object Groups : ModelSubPage(2)
     /** id 为空串表示新建组。 */
     data class GroupEdit(val id: String) : ModelSubPage(3)
@@ -718,6 +706,7 @@ object ModelSetupCopy {
             ProviderConfig.Kind.Anthropic -> R.string.model_example_anthropic
             ProviderConfig.Kind.OpenAiResponses, ProviderConfig.Kind.ChatGpt -> R.string.model_example_openai
             ProviderConfig.Kind.Xai -> R.string.model_example_grok
+            ProviderConfig.Kind.Codex -> R.string.model_example_openai
             ProviderConfig.Kind.OpenAiCompat -> R.string.model_example_compat
         },
     )

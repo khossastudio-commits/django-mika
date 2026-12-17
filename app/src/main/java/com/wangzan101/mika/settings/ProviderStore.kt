@@ -18,6 +18,7 @@ import com.wangzan101.mika.core.model.ToolSpec
 import com.wangzan101.mika.core.net.NetProxy
 import com.wangzan101.mika.core.model.oauth.AccountTokens
 import com.wangzan101.mika.core.model.oauth.OpenRouterAuth
+import com.wangzan101.mika.core.model.oauth.CodexAuth
 import com.wangzan101.mika.core.model.oauth.XaiAuth
 import com.wangzan101.mika.core.model.usage.ProactiveBudget
 import com.wangzan101.mika.core.model.usage.UsageSink
@@ -63,6 +64,8 @@ class ProviderStore(
     val chatGptAuth: ChatGptAuth = defaultChatGptAuth,
     /** xAI 订阅登录(设备码、刷新)。 */
     val xaiAuth: XaiAuth = defaultXaiAuth,
+    /** Codex 登录(设备码、刷新);免费、Go、Plus、Pro 账号都走同一条路。 */
+    val codexAuth: CodexAuth = defaultCodexAuth,
     /** OpenRouter 账号授权(换 Key)。 */
     val openRouterAuth: OpenRouterAuth = defaultOpenRouterAuth,
     /** 主动能力今天已报告的 Token(各服务商合计)、它的每日预算、今天已发出的请求数;每次请求前实时读。 */
@@ -200,16 +203,20 @@ class ProviderStore(
         internal val defaultChatGptAuth by lazy { ChatGptAuth(shortHttp) }
         internal val defaultOpenRouterAuth by lazy { OpenRouterAuth(shortHttp) }
         internal val defaultXaiAuth by lazy { XaiAuth(shortHttp) }
+        internal val defaultCodexAuth by lazy { CodexAuth(shortHttp) }
 
         /** ChatGPT 服务商的名字(品牌名,不随界面语言变)。 */
         const val CHATGPT_NAME = "ChatGPT"
         /** 用 xAI 账号登录的服务商的名字(品牌名,不随界面语言变)。和填 Key 的「xAI」预设不是同一家。 */
         const val XAI_NAME = "xAI / Grok"
+        /** 用 Codex 账号登录的服务商的名字(品牌名,不随界面语言变)。 */
+        const val CODEX_NAME = "Codex"
         /** 用 OpenRouter 账号授权的服务商:名字和预设一样,[Provider.signIn] 标成这个。 */
         const val OPENROUTER_NAME = "OpenRouter"
         const val OPENROUTER_SIGN_IN = "openrouter"
         /** 出错说明里怎么称呼这家的登录。 */
         internal const val XAI_ACCOUNT = "xAI"
+        internal const val CODEX_ACCOUNT = "Codex"
 
         /**
          * 试调用:临时配置的 id、系统提示、那句话、试用的工具、回复上限。
@@ -229,6 +236,7 @@ class ProviderStore(
             when (kind) {
                 ProviderConfig.Kind.OpenAiCompat, ProviderConfig.Kind.OpenAiResponses, ProviderConfig.Kind.ChatGpt, ProviderConfig.Kind.Xai ->
                     catalog.openAiCompat(baseUrl, apiKey, headers)
+                ProviderConfig.Kind.Codex -> catalog.codex(baseUrl, apiKey, headers)
                 ProviderConfig.Kind.Anthropic -> catalog.anthropic(baseUrl, apiKey.orEmpty(), headers)
                 ProviderConfig.Kind.Gemini -> catalog.gemini(baseUrl, apiKey.orEmpty(), headers)
             }
@@ -238,7 +246,7 @@ class ProviderStore(
          * 订阅登录(xAI)固定走这一家的接口,不跟模型列表里写的别的协议走,免得把订阅转去另一个接口。
          */
         internal fun adapterFor(cfg: ProviderConfig, endpoint: ModelEndpoint?): Pair<ProviderConfig.Kind, String> =
-            if (endpoint == null || cfg.kind == ProviderConfig.Kind.Xai) cfg.kind to cfg.baseUrl
+            if (endpoint == null || cfg.kind == ProviderConfig.Kind.Xai || cfg.kind == ProviderConfig.Kind.Codex) cfg.kind to cfg.baseUrl
             else ProviderConfig.Kind.of(endpoint.protocol) to endpoint.adapterBaseUrl
 
         /** 产品里的那份(App 建):配置在 files/settings 下,Key 用 Android 密钥库加密,用量记到 [usage]。 */

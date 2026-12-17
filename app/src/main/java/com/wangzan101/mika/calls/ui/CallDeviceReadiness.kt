@@ -194,7 +194,7 @@ private fun readCallDeviceReadiness(context: Context): CallDeviceReadiness {
         val activity = context.getSystemService(ActivityManager::class.java)
         val power = context.getSystemService(PowerManager::class.java)
         when {
-            activity?.isBackgroundRestricted == true -> CallBatteryPolicy.Restricted
+            com.wangzan101.mika.compat.LegacyCompat.isBackgroundRestricted(context) -> CallBatteryPolicy.Restricted
             power == null -> CallBatteryPolicy.Unknown
             power.isIgnoringBatteryOptimizations(context.packageName) -> CallBatteryPolicy.Unrestricted
             else -> CallBatteryPolicy.Managed

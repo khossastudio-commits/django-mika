@@ -6,7 +6,7 @@
     <string name="phone_bar_title">Controle do celular</string>
     <string name="phone_skip_note">Você pode pular isso por enquanto e usar só web, arquivos e conversa; o Mika lembra você na primeira vez que precisar de um app.</string>
     <string name="phone_unavailable">Este ambiente não consegue usar os apps do seu celular; conversa, web, arquivos e cálculos funcionam normalmente.</string>
-    <string name="phone_unavailable_reason">O controle do celular precisa das Opções do desenvolvedor e da Depuração wireless do Android, e nenhuma das duas está disponível aqui.</string>
+    <string name="phone_unavailable_reason">No Android 12+ o controlo usa o ajudante emparelhado por Depuração sem fio. No Android 8–11 o controlo Legacy abre apps na sua tela real e precisa só do serviço de acessibilidade — não existe Depuração sem fio no Android 8.</string>
     <string name="phone_step_dev">Ativar Opções do desenvolvedor</string>
     <string name="phone_step_dev_body">Em Configurações › Sobre o telefone, toque 7 vezes em “Número da versão”.</string>
     <string name="phone_step_dev_action">Abrir Sobre o telefone</string>
@@ -98,6 +98,7 @@
     <string name="phone_row_sub">Usa a depuração wireless para controlar apps em uma tela virtual</string>
     <string name="phone_wireless_off">Depuração wireless desativada</string>
     <string name="phone_connecting">Conectando</string>
+    <string name="phone_error">Erro</string>
     <string name="phone_line_running">Conectado e pronto para usar apps</string>
     <string name="phone_line_running_no_usb">Conectado; para se o Wi-Fi cair, a menos que a “Depuração USB” esteja ativada</string>
     <string name="phone_line_not_paired">Ainda não pareado; configure uma vez antes de usar apps</string>
@@ -233,4 +234,7 @@
     <string name="phone_computer_run">Conecte ao computador por cabo e execute isto uma vez</string>
     <string name="phone_computer_hint">Quando perguntar “Permitir depuração USB?”, marque “Sempre permitir”</string>
     <string name="phone_computer_waiting">Aguardando o comando no computador…</string>
+    <string name="legacy_control_title">Controlo Legacy (Android 8–11)</string>
+    <string name="legacy_control_body">Neste telemóvel o Django Mika abre apps na sua tela real e, com a acessibilidade ligada, lê e opera o que está a aparecer. Não há tela virtual de fundo nem Depuração sem fio no Android 8 — não procure emparelhamento. Passos: toque no botão acima, abra Django Mika em Acessibilidade (em alguns telemóveis em Serviços instalados), ative e permita. Vai ver cada ação na tela, e ações sensíveis continuam a pedir confirmação primeiro.</string>
+    <string name="legacy_control_ready">Controlo Legacy pronto: apps abrem na sua tela real; a acessibilidade lê e opera</string>
 </resources>

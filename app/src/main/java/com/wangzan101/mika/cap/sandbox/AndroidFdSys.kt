@@ -47,7 +47,13 @@ object AndroidFdSys : FdSys {
     private fun at(dir: OpenFd, name: String) = "${fd(dir).proc}/$name"
 
     private const val DIR_FLAGS = 0 // O_RDONLY
-    private val NOFOLLOW_CLOEXEC get() = OsConstants.O_NOFOLLOW or OsConstants.O_CLOEXEC
+    // OsConstants.O_CLOEXEC só existe na API 27+ e não é constante compile-time
+    // (valor depende da arquitectura) — na API 26 era NoSuchFieldError em toda
+    // a operação de ficheiros do workspace. 524288 = 0o2000000, o valor Linux
+    // de O_CLOEXEC em arm/arm64/x86/x86_64.
+    private val O_CLOEXEC_FLAG: Int
+        get() = com.wangzan101.mika.compat.LegacyCompat.oCloexecFlag
+    private val NOFOLLOW_CLOEXEC get() = OsConstants.O_NOFOLLOW or O_CLOEXEC_FLAG
 
     private fun open(path: String, flags: Int, mode: Int, writable: Boolean): Fd {
         val raw = errno { Os.open(path, flags, mode) }

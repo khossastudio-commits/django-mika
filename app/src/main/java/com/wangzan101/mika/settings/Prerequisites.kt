@@ -71,6 +71,8 @@ sealed interface Problem {
 object Prerequisites {
     /** 手机 App 操作的最低版本;聊天、网页和沙箱不需要这项能力。 */
     const val MIN_SDK = 31
+    /** Android 8: controlo Legacy (tela real, Intent + acessibilidade) a partir daqui. */
+    const val LEGACY_MIN_SDK = 26
     /** 安卓 14 起虚拟屏能有自己的焦点,不再影响主屏。 */
     const val OWN_FOCUS_SDK = 34
     private fun isWarning(p: Problem) = p == Problem.NotificationsOff || p == Problem.FocusMayLeak || p is Problem.AttentionLowered
@@ -92,12 +94,14 @@ object Prerequisites {
 
     fun check(status: SystemStatus, hasMainModel: Boolean): Check = Check(
         buildList {
-            if (status.sdkInt < MIN_SDK) add(Problem.SystemTooOld)
-            // 安卓 12 以下手机功能不可用,已由 SystemTooOld 说明
+            // Android 8–11: controlo Legacy na tela real (Intent + acessibilidade).
+            // Sem helper/ecrã virtual/depuração sem fio — nunca pedir emparelhamento.
+            // Abrir apps funciona sem acessibilidade; ler/operar precisa dela.
+            if (status.sdkInt < LEGACY_MIN_SDK) add(Problem.SystemTooOld)
             if (status.sdkInt >= MIN_SDK && status.builtinShell != BuiltinShellStatus.Running) {
                 add(Problem.PhoneHelper(status.builtinShell))
             }
-            if (status.sdkInt >= MIN_SDK && status.accessibility != AccessibilityState.On) {
+            if (status.sdkInt >= LEGACY_MIN_SDK && status.accessibility != AccessibilityState.On) {
                 add(Problem.Accessibility(status.accessibility, status.userLocked, status.restrictedSettings))
             }
             if (!hasMainModel) add(Problem.NoModel)

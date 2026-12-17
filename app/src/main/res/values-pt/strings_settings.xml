@@ -216,4 +216,5 @@
     <string name="mcp_catalog_added">Adicionado</string>
     <string name="settings_sandbox_sub">Onde o Mika processa arquivos e executa scripts</string>
     <string name="settings_sandbox_aliases">sandbox ambiente de computação</string>
+    <string name="pill_legacy">Legacy</string>
 </resources>

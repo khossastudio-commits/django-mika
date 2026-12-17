@@ -53,10 +53,10 @@ import com.wangzan101.mika.core.cap.phone.OperatingPace
  * - 连接方式:一行写在用哪条,点开就地展开几条路——无线调试(写配对状态,点了重新配对)、用电脑启动(点开显示命令)、
  *   Shizuku(点了授权或看教程)、root(手机有 root 才出现)。没连上、或从搜索找无线调试 / Shizuku 进来时默认展开。
  *   Shizuku 不用选:装好并授权就优先用,用不了退回无线调试。断开在系统的无线调试、Shizuku 里做,这里不放。
- * - 做事时:应用访问、文件夹访问、操作节奏;下面一句说口袋模式(一直开着,不给开关)。
+ * - 做事时:应用访问(能碰哪些 App)、操作节奏(一行,点进去选);下面一句说口袋模式(一直开着,不给开关)。
  *   付款一律先问,不再有「自主模式」。
  * - 熄屏和锁屏时:见 ScreenOffSetup.kt。
- * - 页底一张卡:自动跳过开屏广告(你自己打开 App 时生效)、兼容性自检。
+ * - 页底一张卡:自动跳过开屏广告(你自己打开 App 时生效)、文件夹(Mika 能读的文件夹)、兼容性自检。
  * 保持在线那几项(替我打开无障碍、不受省电限制、重启后自动恢复、自动打开无线调试)一直开着,不给开关;
  * 手机数据的权限连上后自动补齐,也不占一行。
  */
@@ -79,7 +79,7 @@ fun PhoneOpsScreen(
     /** 「自动跳过开屏广告」:你自己打开 App 时 Mika 经无障碍替你点跳过;为空时不显示。 */
     splashSkip: Boolean = true,
     onSplashSkip: ((Boolean) -> Unit)? = null,
-    /** 已选的文件夹，传 null 时隐藏入口。 */
+    /** Mika 能读的文件夹(名字);为空时不显示这一行。 */
     folders: List<String>? = null,
     onOpenFolders: () -> Unit = {},
     /** 页尾「兼容性自检」:手机操作不好用时来这里跑一遍。 */
@@ -101,15 +101,21 @@ fun PhoneOpsScreen(
     PageScaffold(stringResource(R.string.settings_phone_ops), onBack, scrollState = scrollState) {
         val modern = status.sdkInt >= Prerequisites.MIN_SDK
         PhoneOpsStatusCard(status, check.problems, onProblem)
-        // 安卓 12 以下手机操作不可用(状态卡已说明),不列连接方式、应用访问和开屏广告
+        if (!modern) {
+            // Android 8–11: controlo Legacy guiado — sem emparelhamento, só acessibilidade.
+            Spacer(Modifier.height(12.dp))
+            StateCard(
+                MikaIcons.TouchControl, stringResource(R.string.legacy_control_title),
+                stringResource(R.string.legacy_control_body), TileTone.Neutral,
+                Modifier.testTag("phone-legacy-control"),
+            )
+            WorkRows(blockedApps, onOpenAppAccess, folders, onOpenFolders, operatingPace, onOpenPace, pocketAvailable)
+        }
         if (modern) {
             Spacer(Modifier.height(12.dp))
             ConnectionRows(status, rootPresent, usbCommand, onCopyUsbCommand, onRepair, onGrantShizuku, onOpenShizukuGuide, onOpenRoot)
+            WorkRows(blockedApps, onOpenAppAccess, folders, onOpenFolders, operatingPace, onOpenPace, pocketAvailable)
         }
-        WorkRows(
-            blockedApps.takeIf { modern }, onOpenAppAccess, folders, onOpenFolders,
-            operatingPace.takeIf { modern }, onOpenPace, modern && pocketAvailable,
-        )
         screenOff?.invoke()
         // 不常改的几项合成一张卡,不另起组标题
         val splash = if (modern) onSplashSkip else null
@@ -144,7 +150,7 @@ private fun WorkRows(
     operatingPace: OperatingPace?, onOpenPace: () -> Unit,
     pocketAvailable: Boolean,
 ) {
-    if (blockedApps == null && folders == null && operatingPace == null) return
+    if (blockedApps == null && operatingPace == null) return
     GroupLabel(stringResource(R.string.phone_ops_group_work))
     GroupCard(note = if (pocketAvailable) stringResource(R.string.pocket_mode_summary) else null) {
         var first = true
@@ -155,12 +161,12 @@ private fun WorkRows(
                 RowChevron()
             }
         }
-        folders?.size?.let { count ->
+        folders?.let { names ->
             ListRow(
                 MikaIcons.Folder, stringResource(R.string.device_dirs_entry), first = takeFirst(),
                 onClick = onOpenFolders, modifier = Modifier.testTag("phone-folders"),
             ) {
-                RowValue(if (count == 0) stringResource(R.string.settings_not_set) else pluralStringResource(R.plurals.device_dirs_count, count, count))
+                RowValue(if (names.isEmpty()) stringResource(R.string.settings_not_set) else pluralStringResource(R.plurals.device_dirs_count, names.size, names.size))
                 RowChevron()
             }
         }
@@ -284,10 +290,13 @@ private fun PhoneOpsStatusCard(status: SystemStatus, problems: List<Problem>, on
     val problem = problems.firstOrNull { it is Problem.SystemTooOld || it is Problem.PhoneHelper || it is Problem.Accessibility }
         ?: problems.firstOrNull { it == Problem.FocusMayLeak }
     if (problem == null) {
+        val legacy = status.sdkInt < Prerequisites.MIN_SDK
         val via = if (status.builtinShell == BuiltinShellStatus.Running) helperChannel(status) else null
         StateCard(
             MikaIcons.Check, stringResource(R.string.phone_ops_ready),
-            via?.let { stringResource(R.string.phone_helper_via, it) }, TileTone.Ok, Modifier.testTag("phone-ops-status").focusHighlightTarget(SettingsFocusKey.ACCESSIBILITY),
+            if (legacy) stringResource(R.string.legacy_control_ready)
+            else via?.let { stringResource(R.string.phone_helper_via, it) },
+            TileTone.Ok, Modifier.testTag("phone-ops-status").focusHighlightTarget(SettingsFocusKey.ACCESSIBILITY),
         )
         return
     }

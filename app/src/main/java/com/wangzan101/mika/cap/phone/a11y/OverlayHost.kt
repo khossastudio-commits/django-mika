@@ -142,7 +142,11 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
         allowOffscreen: Boolean = false,
         content: @Composable () -> Unit,
     ): OverlayWindow? {
-        val owners = OverlayOwners()
+        // Qualquer falha a montar/adicionar a janela (incl. NoSuchFieldError de
+        // campos API nova em Android antigo) devolve null; nunca mata o processo.
+        var ownersRef: OverlayOwners? = null
+        return try {
+        val owners = OverlayOwners().also { ownersRef = it }
         val frame = OverlayFrame(service).apply {
             setViewTreeLifecycleOwner(owners)
             setViewTreeSavedStateRegistryOwner(owners)
@@ -167,22 +171,26 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
             // 按整块屏幕摆,不让系统再把窗口挤进状态栏、导航栏以内:要避开哪里由调用方按 area() 定。
             // fitInsetsTypes 是安卓 11 起才有的;更早的系统没有这项,窗口本来就按整块屏幕摆。
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) fitInsetsTypes = 0
-            // 伸进刘海得用 ALWAYS(安卓 11 起);更早的系统用 SHORT_EDGES,竖屏下同样能画到刘海区。
-            layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
-                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-            else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            // O campo layoutInDisplayCutoutMode e as constantes só existem da
+            // API 28 (Android 9): acedê-los na API 26/27 é NoSuchFieldError
+            // (crash real v69 no Honor via TeachChip). ALWAYS é API 30+.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
             place(placement)
         }
         val window = OverlayWindow(this, frame, params, owners, touchable)
         owners.start()
-        return try {
-            wm().addView(frame, params)
-            windows += window
-            window
-        } catch (e: RuntimeException) {
-            // 服务刚断开时窗口令牌已失效,或系统不允许这类窗口:当作没有浮层
+        wm().addView(frame, params)
+        windows += window
+        window
+        } catch (e: Throwable) {
+            // Serviço desligado, sistema recusa a janela, ou campo/método de
+            // API nova em Android antigo: sem overlay, processo vivo.
             MikaLog.w(TAG, "overlay unavailable", e)
-            owners.destroy()
+            runCatching { ownersRef?.destroy() }
             null
         }
     }
@@ -473,7 +481,12 @@ class OverlayWindow internal constructor(
         if (!isOpen) return
         withTimeoutOrNull(GONE_WAIT_MS) {
             suspendCancellableCoroutine { cont ->
-                frame.viewTreeObserver.registerFrameCommitCallback { if (cont.isActive) cont.resume(Unit) }
+                // registerFrameCommitCallback é API 29+; antes espera-se o próximo frame
+                if (Build.VERSION.SDK_INT >= 29) {
+                    frame.viewTreeObserver.registerFrameCommitCallback { if (cont.isActive) cont.resume(Unit) }
+                } else {
+                    frame.postOnAnimation { if (cont.isActive) cont.resume(Unit) }
+                }
                 frame.invalidate()
             }
         }

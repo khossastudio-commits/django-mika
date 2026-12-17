@@ -53,7 +53,7 @@ object SystemPermissions {
     fun read(context: Context, status: SystemStatus): List<PermissionRow> {
         val app = context.applicationContext as MikaApp
         val callsOn = app.calls.settings.state.value.enabled
-        val modern = status.sdkInt >= Prerequisites.MIN_SDK
+        val modern = status.sdkInt >= Prerequisites.LEGACY_MIN_SDK // acessibilidade também no Legacy
         return SystemPermission.entries.map { p ->
             val level = when (p) {
                 SystemPermission.Accessibility -> on(status.accessibility == AccessibilityState.On)
@@ -91,7 +91,8 @@ object SystemPermissions {
         val activity = context.getSystemService(ActivityManager::class.java)
         val power = context.getSystemService(PowerManager::class.java)
         when {
-            activity?.isBackgroundRestricted == true -> PermissionLevel.Off
+            // isBackgroundRestricted é API 28+; antes não mascara o resto da leitura
+            com.wangzan101.mika.compat.LegacyCompat.isBackgroundRestricted(context) -> PermissionLevel.Off
             power?.isIgnoringBatteryOptimizations(context.packageName) == false -> PermissionLevel.Partly
             else -> PermissionLevel.On
         }

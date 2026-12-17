@@ -318,6 +318,7 @@ fun SettingsScreen(
             discord = discord,
             slack = slack,
             onOpenProactive = { page = SettingsPage.Proactive },
+            onOpenRemoteHub = { page = SettingsPage.RemoteHub },
             readNotices = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).proactive.enabled }.collectAsState().value,
             computerAccess = mcpOn, connectedAis = mcpClients.size + mcpTokenClients.size, onOpenComputerAccess = { page = SettingsPage.ComputerAccess },
             mcpServersCount = mcpServerList?.size, onOpenMcpServers = { page = SettingsPage.McpServers },
@@ -364,16 +365,6 @@ fun SettingsScreen(
         SettingsPage.PhoneOps -> {
             // 打开这一页时把「用电脑启动」的脚本备好(助手不在时带新口令),和设置向导一样
             LaunchedEffect(Unit) { shellManager.usbScript.refresh() }
-            var folderRoots by remember { mutableStateOf<List<String>>(emptyList()) }
-            LaunchedEffect(Unit) {
-                folderRoots = withContext(Dispatchers.IO) {
-                    val roots = com.wangzan101.mika.cap.sandbox.GrantedFolderFiles(context, deviceDirectories).roots()
-                    buildList {
-                        addAll(roots.keys)
-                        if (deviceDirectories.download().enabled) add(com.wangzan101.mika.core.cap.sandbox.FolderFiles.DOWNLOAD)
-                    }
-                }
-            }
             val usbCommand = remember { shellManager.usbScript.command() }
             PhoneOpsScreen(
                 status, androidRelease, onProblem, onBack = back,
@@ -395,7 +386,7 @@ fun SettingsScreen(
                 onOpenRoot = { setJump(SettingsJump(SettingsPage.PhoneOps, SettingsPage.Root)); page = SettingsPage.Root },
                 splashSkip = splashSkip,
                 onSplashSkip = { flags.setSplashSkip(it); splashSkip = it },
-                folders = folderRoots,
+                folders = remember { deviceDirectories.directories().map { it.name } },
                 onOpenFolders = { page = SettingsPage.DeviceDirectories },
                 onOpenSelfCheck = { page = SettingsPage.SelfCheck },
                 blockedApps = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).appAccess.state }.collectAsState().value.blocked.size,
@@ -471,6 +462,7 @@ fun SettingsScreen(
             onOpenPermission = { openPermission(SettingsPage.Proactive, it) })
         SettingsPage.ProactiveDiag -> com.wangzan101.mika.proactive.ui.ProactiveDiagScreen(onBack = back)
         SettingsPage.Backup -> BackupScreen(onBack = back)
+        SettingsPage.RemoteHub -> RemoteHubScreen(onBack = back)
     }
     }
     }
@@ -538,6 +530,8 @@ internal fun SettingsContent(
     /** 「读取通知」的入口,在「能力」里;[readNotices] 开着没有写在那一行右边。 */
     onOpenProactive: () -> Unit = {},
     readNotices: Boolean = false,
+    /** Computadores SSH, ponte VPS, casa inteligente e follow-ups. */
+    onOpenRemoteHub: () -> Unit = {},
     /** 应用访问里禁用了几个 App;有才在那一行右边写。 */
     /** 「连接电脑」开着没有,写在那一行右边;为空时不显示这一行。在「远程」里。 */
     computerAccess: Boolean? = null,
@@ -634,6 +628,11 @@ internal fun SettingsContent(
                 MessagingChannelsSummary(wechatState, telegramState, discord, slack)
                 RowChevron()
             }
+            ListRow(
+                MikaIcons.Terminal, stringResource(R.string.remote_hub_title),
+                stringResource(R.string.remote_hub_sub), onClick = onOpenRemoteHub,
+                modifier = Modifier.testTag("settings-remote-hub"),
+            ) { RowChevron() }
             computerAccess?.let { on ->
                 ListRow(MikaIcons.Link, stringResource(R.string.mcp_title), onClick = onOpenComputerAccess) {
                     RowValue(if (on && connectedAis > 0) stringResource(R.string.connect_ais_in_use, connectedAis)
@@ -767,7 +766,9 @@ fun AdvancedSettingsContent(
 @Composable
 private fun PhoneOpsPill(status: SystemStatus) {
     when {
-        status.sdkInt < Prerequisites.MIN_SDK -> StatusPill(stringResource(R.string.pill_unsupported), PillTone.Neutral)
+        status.sdkInt < Prerequisites.MIN_SDK && status.accessibility == AccessibilityState.On ->
+            StatusPill(stringResource(R.string.pill_legacy), PillTone.Ok)
+        status.sdkInt < Prerequisites.MIN_SDK -> StatusPill(stringResource(R.string.pill_needs_attention), PillTone.Warn)
         status.builtinShell == BuiltinShellStatus.Running && status.accessibility == AccessibilityState.On -> StatusPill(stringResource(R.string.pill_available), PillTone.Ok)
         else -> StatusPill(stringResource(R.string.pill_needs_attention), PillTone.Warn)
     }

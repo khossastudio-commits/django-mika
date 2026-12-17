@@ -45,11 +45,12 @@ class ShareExporter(private val context: Context) {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, name)
-            put(MediaStore.Downloads.RELATIVE_PATH, "${android.os.Environment.DIRECTORY_DOWNLOADS}/Mika/")
+            if (android.os.Build.VERSION.SDK_INT >= 29) put(MediaStore.Downloads.RELATIVE_PATH, "${android.os.Environment.DIRECTORY_DOWNLOADS}/Mika/")
             mimeOf(name)?.let { put(MediaStore.Downloads.MIME_TYPE, it) }
-            put(MediaStore.Downloads.IS_PENDING, 1)
+            if (android.os.Build.VERSION.SDK_INT >= 29) put(MediaStore.Downloads.IS_PENDING, 1)
         }
-        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: throw IllegalStateException("MediaStore insert failed")
+        com.wangzan101.mika.compat.LegacyCompat.legacyDownloadData("Download/Mika", name)?.let { values.put(MediaStore.MediaColumns.DATA, it) }
+        val uri = resolver.insert(com.wangzan101.mika.compat.LegacyCompat.downloadsCollection(), values) ?: throw IllegalStateException("MediaStore insert failed")
         val digest = MessageDigest.getInstance("SHA-256")
         var size = 0L
         try {
@@ -68,7 +69,7 @@ class ShareExporter(private val context: Context) {
                 }
             }
             currentCoroutineContext().ensureActive()
-            resolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
+            if (android.os.Build.VERSION.SDK_INT >= 29) resolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null) // IS_PENDING é API 29+
         } catch (e: Throwable) {
             runCatching { resolver.delete(uri, null, null) }
             throw e
@@ -81,6 +82,7 @@ class ShareExporter(private val context: Context) {
      * 删掉本 App 在「下载/Mika」里留下的、没写完的条目(写到一半进程被杀会留下 IS_PENDING 的空壳)。启动时调用。
      */
     fun cleanPending() {
+        if (android.os.Build.VERSION.SDK_INT < 29) return // MediaStore pendente é API 29
         val resolver = context.contentResolver
         val args = Bundle().apply {
             putString(ContentResolver.QUERY_ARG_SQL_SELECTION,

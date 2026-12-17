@@ -1,0 +1,6 @@
+# Caddy trata do certificado TLS automaticamente (Let's Encrypt).
+# Troque o domínio pelo seu; o DNS deve apontar para a VPS.
+# Instalar: https://caddyserver.com/docs/install  — depois pôr isto em /etc/caddy/Caddyfile
+ponte.exemplo.com {
+	reverse_proxy 127.0.0.1:8787
+}

@@ -89,7 +89,12 @@ class CapsuleController(
     /** 几个任务共用的接管队列:卡片和那一条上的先后从这里读。 */
     internal val takeoverQueue: TakeoverQueue,
 ) {
-    internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    internal val scope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Main.immediate +
+            com.wangzan101.mika.diag.BackgroundErrors.handler(
+                context.applicationContext as android.app.Application, "MikaCapsule",
+            ),
+    )
     internal val model = CapsuleModel(::reasonLabel)
     internal val flags = FeatureFlags.get(context)
     /** 任务结束后留在后台运行的那一页(没有任务时胶囊说它,卡片里能看画面、关掉)。 */

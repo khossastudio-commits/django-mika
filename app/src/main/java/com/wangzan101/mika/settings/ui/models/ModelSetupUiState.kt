@@ -41,7 +41,7 @@ data class ChatGptAccount(val email: String, val signedIn: Boolean)
  * ChatGPT 的登录另有一套(见 [ModelSetupViewModel.signInWithChatGpt]),界面上和它们并排。
  */
 enum class AccountProvider(val target: SignInTarget) {
-    Xai(SignInTarget.Xai), OpenRouter(SignInTarget.OpenRouter);
+    Xai(SignInTarget.Xai), OpenRouter(SignInTarget.OpenRouter), Codex(SignInTarget.Codex);
 
     companion object {
         fun of(target: SignInTarget): AccountProvider? = entries.firstOrNull { it.target == target }
@@ -229,6 +229,8 @@ data class ModelSetupUi(
     val chatGptRevokeUnconfirmed: Boolean = false,
     /** 已连接的 Grok 订阅;没有这家时为 null。 */
     val xaiAccount: SubscriptionAccount? = null,
+    /** 已连接的 Codex 登录;没有这家时为 null。 */
+    val codexAccount: SubscriptionAccount? = null,
     /** 用 OpenRouter 账号授权连上的那一家;没有时为 null。 */
     val openRouterAccount: SubscriptionAccount? = null,
     /** xAI、OpenRouter 的登录进度。 */
@@ -312,6 +314,7 @@ data class ModelSetupUi(
     fun signedOut(p: Provider): Boolean = when {
         p.kind == ProviderConfig.Kind.ChatGpt -> chatGptAccount?.signedIn != true
         p.kind == ProviderConfig.Kind.Xai -> xaiAccount?.signedIn != true
+        p.kind == ProviderConfig.Kind.Codex -> codexAccount?.signedIn != true
         p.signIn != null -> p.id !in keyed
         else -> false
     }

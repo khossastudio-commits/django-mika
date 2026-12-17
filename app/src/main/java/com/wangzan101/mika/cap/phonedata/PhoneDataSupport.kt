@@ -36,10 +36,16 @@ internal enum class Access(val permissions: List<String>, val appOps: List<Strin
     Calendar(listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)),
     Media(
         if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_AUDIO")
+        // API 26-28: escrever na galeria/downloads partilhados exige WRITE_EXTERNAL_STORAGE
+        else if (Build.VERSION.SDK_INT < 29) listOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE)
         else listOf(Manifest.permission.READ_EXTERNAL_STORAGE),
         listOf("MANAGE_EXTERNAL_STORAGE"),
     ),
-    Location(listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION)),
+    // ACCESS_BACKGROUND_LOCATION é API 29+; incluí-la na 26 fazia a localização parecer sempre sem permissão
+    Location(
+        if (Build.VERSION.SDK_INT >= 29) listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        else listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+    ),
     Usage(emptyList(), listOf("GET_USAGE_STATS"), APP_LIST_PERMISSIONS),
     /** 已装应用列表:安卓原版靠清单里的 QUERY_ALL_PACKAGES;有的系统另要用户授「读取应用列表」。 */
     Apps(emptyList(), vendorPermissions = APP_LIST_PERMISSIONS),

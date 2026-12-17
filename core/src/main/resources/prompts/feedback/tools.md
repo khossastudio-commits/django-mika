@@ -283,7 +283,7 @@ Not done: this task has already opened as many pages on this site, or screens in
 Not done: the user sent a new message before this call finished, so it stopped and nothing was done on the screen (it was only waiting, pausing before a page change or before another send or submit on the same site, or asking the vision model). Read the new message first. If this call is still needed, call it again; any pause still owed is kept first.
 
 ## failure.phone_unavailable
-Mika cannot operate phone apps right now (Mika's phone helper, set up once in Mika via Wireless debugging pairing, is not running, or Mika's accessibility service is off). Do the task with the browser or sandbox tools if they can do it; otherwise call end_not_done and tell the user what to fix.
+Mika cannot operate phone apps right now. Read the hint: it says exactly what is missing on this phone. On Android 12+ that is usually the phone helper (paired once via Wireless debugging) not running, or the accessibility service off. On Android 8–11 there is NO Wireless debugging and NO helper to pair: legacy control opens apps on the user's real screen by intent, and reading/operating needs only the accessibility service on (Settings > Accessibility > Django Mika) — never tell an Android 8 user to check Wireless debugging or pairing. Opening an app may still work even when operating does not. Do the task with the browser or sandbox tools if they can do it; otherwise call end_not_done and tell the user the exact step from the hint.
 
 ## covered_by
 The app is open, but {{pkg}} is showing on top of it (a permission dialog, an account chooser or similar). Deal with that window first; the app did launch, so do not launch it again.

@@ -11,7 +11,7 @@
 set -euo pipefail
 
 NDK_VERSION=28.2.13676358
-API=30
+API=26
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SANDBOX_DIR="$ROOT/tools/sandbox"

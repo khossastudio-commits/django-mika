@@ -226,9 +226,9 @@ class ProactiveRuntime(
      * 系统设置里有没有给 Mika 通知使用权。问通知服务本身,不读 `enabled_notification_listeners` 那个设置项:
      * 真机上使用权被收回后那个设置项里还留着旧值。
      */
-    fun authorized(): Boolean = runCatching {
-        app.getSystemService(NotificationManager::class.java).isNotificationListenerAccessGranted(component)
-    }.getOrDefault(false)
+    // isNotificationListenerAccessGranted é API 27+; o helper trata a API 26
+    fun authorized(): Boolean =
+        com.wangzan101.mika.compat.LegacyCompat.notificationListenerGranted(app, component)
 
     private val granting = Mutex()
 

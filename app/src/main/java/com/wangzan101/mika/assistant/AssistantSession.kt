@@ -1,6 +1,8 @@
 package com.wangzan101.mika.assistant
 
 import com.wangzan101.mika.diag.MikaLog
+import android.app.assist.AssistContent
+import android.app.assist.AssistStructure
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -91,6 +93,10 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
     /** 这一次叫出来时系统交来的东西;[round] 每次叫出来加一,迟到的上一次的结果不算。 */
     private var round = 0
     private val states = ArrayList<AssistState>()
+    // API 26-28: estrutura/dados do callback clássico onHandleAssist
+    private var legacyStructure: AssistStructure? = null
+    private var legacyData: Bundle? = null
+    private var legacyArrived = false
     private var expected = -1
     private var screenshot: Bitmap? = null
     private var screenshotArrived = false
@@ -133,6 +139,9 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         super.onPrepareShow(args, showFlags)
         round++
         states.clear()
+        legacyStructure = null
+        legacyData = null
+        legacyArrived = false
         expected = -1
         screenshot = null
         screenshotArrived = false
@@ -154,6 +163,19 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         collected()
     }
 
+    /**
+     * Callback clássico, o único que o sistema chama na API 26-28
+     * (onHandleAssist(AssistState) é API 29+). Sem isto, no Android 8 a
+     * estrutura do ecrã nunca chegava e o painel caía no timeout.
+     */
+    @Deprecated("Deprecated in Java")
+    override fun onHandleAssist(data: Bundle?, structure: AssistStructure?, content: AssistContent?) {
+        legacyData = data
+        legacyStructure = structure
+        legacyArrived = true
+        collected()
+    }
+
     override fun onHandleScreenshot(screenshot: Bitmap?) {
         this.screenshot = screenshot
         screenshotArrived = true
@@ -161,7 +183,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
     }
 
     private fun collected() {
-        val assistDone = !wantsAssist || (expected >= 0 && states.size >= expected)
+        val assistDone = !wantsAssist || legacyArrived || (expected >= 0 && states.size >= expected)
         val shotDone = !wantsScreenshot || screenshotArrived
         if (assistDone && shotDone) build()
     }
@@ -172,9 +194,15 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         waiting?.cancel()
         val r = round
         val st = states.toList()
+        val legacyStruct = legacyStructure
+        val legacyBundle = legacyData
+        val legacy = legacyArrived
         val bmp = screenshot
         building = scope.async {
-            val shot = runCatching { AssistScreen.build(context, st, bmp) }
+            val shot = runCatching {
+                if (legacy) AssistScreen.buildLegacy(context, legacyStruct, legacyBundle, bmp)
+                else AssistScreen.build(context, st, bmp)
+            }
                 .onFailure { MikaLog.w(TAG, "could not read the screen", it) }.getOrNull()
             if (r != round) return@async
             ui.collecting = false

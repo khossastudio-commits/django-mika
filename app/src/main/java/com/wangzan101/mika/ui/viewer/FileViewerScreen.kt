@@ -215,12 +215,17 @@ fun FileViewerScreen(uri: Uri, name: String, kind: ViewerKind?, onBack: () -> Un
 private fun load(context: Context, uri: Uri, kind: ViewerKind): Loaded = when (kind) {
     ViewerKind.Html -> Loaded.Html(open(context, uri).use { it.readBytes() }.toString(Charsets.UTF_8))
     ViewerKind.Image -> Loaded.Picture(
-        ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
-            val longest = maxOf(info.size.width, info.size.height)
-            if (longest > IMAGE_MAX_SIDE) {
-                val f = IMAGE_MAX_SIDE.toFloat() / longest
-                decoder.setTargetSize((info.size.width * f).roundToInt().coerceAtLeast(1), (info.size.height * f).roundToInt().coerceAtLeast(1))
+        if (com.wangzan101.mika.compat.LegacyImageDecode.hasImageDecoder) {
+            ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
+                val longest = maxOf(info.size.width, info.size.height)
+                if (longest > IMAGE_MAX_SIDE) {
+                    val f = IMAGE_MAX_SIDE.toFloat() / longest
+                    decoder.setTargetSize((info.size.width * f).roundToInt().coerceAtLeast(1), (info.size.height * f).roundToInt().coerceAtLeast(1))
+                }
             }
+        } else {
+            com.wangzan101.mika.compat.LegacyImageDecode.fromUri(context, uri, IMAGE_MAX_SIDE)
+                ?: android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888)
         },
     )
     else -> {

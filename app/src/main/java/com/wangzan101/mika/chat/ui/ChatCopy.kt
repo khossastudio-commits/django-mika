@@ -10,32 +10,19 @@ import com.wangzan101.mika.i18n.trPlural
 
 /** 对话页上按状态算出来的文字;不碰界面,单测直接测。 */
 object ChatCopy {
-    /** Which wording of a greeting this app launch shows, when a language gives several. */
-    private val turn = (System.currentTimeMillis() % 9973).toInt()
-
-    /** 空对话的问候,按时段。译文可以用 `|` 分隔几种说法,每次启动只显示其中一种;见 [greetingVariant]。 */
-    fun greeting(hour: Int, turn: Int = this.turn): String = greetingVariant(
-        when (hour) {
-            in 5..10 -> tr(R.string.chat_greeting_morning)
-            in 11..12 -> tr(R.string.chat_greeting_noon)
-            in 13..17 -> tr(R.string.chat_greeting_afternoon)
-            in 18..22 -> tr(R.string.chat_greeting_evening)
-            else -> tr(R.string.chat_greeting_night)
-        },
-        turn,
-    )
-
-    /** Picks one non-blank `|`-separated greeting wording; keeps the text unchanged when there is only one. */
-    internal fun greetingVariant(text: String, turn: Int): String {
-        val variants = text.split('|').filter { it.isNotBlank() }
-        return when {
-            variants.isEmpty() -> text
-            variants.size == 1 -> variants.single()
-            else -> variants[Math.floorMod(turn, variants.size)]
-        }
+    /** 空对话的问候,按时段。 */
+    fun greeting(hour: Int): String = when (hour) {
+        in 5..10 -> tr(R.string.chat_greeting_morning)
+        in 11..12 -> tr(R.string.chat_greeting_noon)
+        in 13..17 -> tr(R.string.chat_greeting_afternoon)
+        in 18..22 -> tr(R.string.chat_greeting_evening)
+        else -> tr(R.string.chat_greeting_night)
     }
 
     val EMPTY_PROMPT get() = tr(R.string.chat_empty_prompt)
+
+    /** Apresentação do Django Mika no início de uma conversa nova (só no estado vazio, nunca repetida nas mensagens). */
+    val WELCOME get() = tr(R.string.chat_welcome_intro)
 
     /** 内置示例的类型,决定示例前面用哪个图标。 */
     enum class ExampleKind { Web, Follow, GroupChat, Share, Alarm, Schedule }

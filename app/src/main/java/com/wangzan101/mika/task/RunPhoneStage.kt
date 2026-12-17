@@ -18,6 +18,8 @@ import com.wangzan101.mika.cap.phone.a11y.AndroidScreen
 import com.wangzan101.mika.cap.phone.a11y.AppCopyReader
 import com.wangzan101.mika.cap.phone.a11y.CalendarBulkWriter
 import com.wangzan101.mika.cap.phone.a11y.LazyPhoneScreen
+import com.wangzan101.mika.cap.phone.a11y.LegacyScreenPort
+import com.wangzan101.mika.core.screen.uistate.ScreenPort
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.cap.phone.a11y.PhoneUnavailable
 import com.wangzan101.mika.cap.phone.a11y.launchableApps
@@ -88,10 +90,21 @@ internal suspend fun TaskRun.assemblePhone(a: RunAssembly): RunPhone {
         },
         // 音量、媒体键交给系统音频服务:整机生效,不用先打开 App
         deviceKey = com.wangzan101.mika.cap.phone.DeviceKeys(service)::press,
+        // Abrir app/link não precisa de helper: se o caminho moderno não ligar,
+        // Intent directo na tela real (em Android 8–11 é o caminho principal).
+        legacyLauncher = { pkg ->
+            LegacyScreenPort(service, metrics.widthPixels, metrics.heightPixels, appAccess).openApp(pkg, false)
+        },
+        legacyLink = { action, uri, pkg ->
+            LegacyScreenPort(service, metrics.widthPixels, metrics.heightPixels, appAccess).openLink(action, uri, pkg)
+        },
     ) { connectPhone(a, appAccess, metrics, pace, shellUp, states) }
     val accessedPhone = com.wangzan101.mika.core.screen.uistate.AppAccessScreenPort(
         phoneScreen, appAccess,
-        packages = { phone?.screen?.accessPackages().orEmpty() },
+        packages = {
+            phone?.screen?.accessPackages()
+                ?: LegacyScreenPort(service, metrics.widthPixels, metrics.heightPixels, appAccess).accessPackages()
+        },
         protectedUi = { appAccess.sensitiveUi }, ownPackage = service.packageName,
         windowToken = { ScreenAccessibility.windowGeneration() },
     ).also { accessGuard = it }
@@ -119,7 +132,7 @@ private suspend fun TaskRun.takePhoneSeat() {
 }
 
 /** 接上手机:连内置助手、等无障碍、备好(到第一次 launch_app 才建的)虚拟屏;缺一样就报 phone_unavailable。 */
-internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.wangzan101.mika.settings.AppAccessStore, metrics: DisplayMetrics, pace: AppPacePlan, shellUp: MutableStateFlow<Boolean>, states: DeviceStateWatcher): AndroidScreen {
+internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.wangzan101.mika.settings.AppAccessStore, metrics: DisplayMetrics, pace: AppPacePlan, shellUp: MutableStateFlow<Boolean>, states: DeviceStateWatcher): ScreenPort {
     var connection by a::connection
     var mute by a::mute
     var shellDeath by a::shellDeath
@@ -127,8 +140,11 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.wangzan
     var dispatcher by a::dispatcher
     val resources = a.resources
     val side = a.side
-    // 版本要求只属于手机操作;旧系统仍可聊天、使用网页和沙箱,也不应被引导去配对不支持的助手。
-    if (Build.VERSION.SDK_INT < Prerequisites.MIN_SDK) throw PhoneUnavailable(TaskService.TOO_OLD)
+    // Android 8–11: sem ecrã virtual nem depuração sem fio — controlo Legacy na tela
+    // real (Intent directo + acessibilidade clássica). Nunca mandar emparelhar helper.
+    if (Build.VERSION.SDK_INT < Prerequisites.MIN_SDK) {
+        return LegacyScreenPort(service, metrics.widthPixels, metrics.heightPixels, appAccess)
+    }
     takePhoneSeat()
     val conn = connection ?: phoneServices.sharedShell.acquire().also { connection = it }
     val shell = withTimeoutOrNull(SHELL_WAIT_MS) { conn.shell.filterNotNull().first() }
@@ -336,10 +352,6 @@ internal suspend fun TaskRun.assembleGate(ph: RunPhone): TaskGate {
                 status == DeviceAccess.KEYS_REFUSED -> unlockKeysRefusedMessage()
                 else -> unlockFailureLine(paused = if (local) config.localBlocked else config.blocked)
             }
-        },
-        // 开了「锁屏时在虚拟屏上办」:锁屏不挡任何来源,只在隐藏虚拟屏上读写、不物理解锁
-        allowVirtualDisplayWhileLocked = {
-            app.deviceAccess.settings.config.value.virtualDisplayWhileLocked
         },
     ) {
         moveBackTarget(ph)

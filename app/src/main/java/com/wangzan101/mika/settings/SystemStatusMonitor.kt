@@ -38,7 +38,7 @@ private const val OP_RESTRICTED_SETTINGS = "android:access_restricted_settings"
 class SystemStatusMonitor(context: Context, private val shell: BuiltinShellControl) {
     private val app = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
-    private val _status = MutableStateFlow(read())
+    private val _status = MutableStateFlow(readSafe())
     val status: StateFlow<SystemStatus> = _status.asStateFlow()
 
     private var scope: CoroutineScope? = null
@@ -57,9 +57,9 @@ class SystemStatusMonitor(context: Context, private val shell: BuiltinShellContr
         app.contentResolver.registerContentObserver(DeveloperSettings.developerOptionsUri, false, a11ySetting)
         app.contentResolver.registerContentObserver(DeveloperSettings.wirelessDebuggingUri, false, a11ySetting)
         app.contentResolver.registerContentObserver(DeveloperSettings.usbDebuggingUri, false, a11ySetting)
-        shell.status.onEach { _status.value = read() }.launchIn(s)
+        shell.status.onEach { _status.value = readSafe() }.launchIn(s)
         val manager = PhoneServices.of(app).shellManager
-        manager.shizuku.state.onEach { _status.value = read() }.launchIn(s)
+        manager.shizuku.state.onEach { _status.value = readSafe() }.launchIn(s)
         refresh()
     }
 
@@ -71,7 +71,18 @@ class SystemStatusMonitor(context: Context, private val shell: BuiltinShellContr
 
     fun refresh() {
         (app as? PhoneServices.Owner)?.phone?.shellManager?.refreshShizukuAsync()
-        _status.value = read()
+        _status.value = readSafe()
+    }
+
+    /** Ler o estado nunca pode derrubar o arranque (construtor/onResume): falha vira estado mínimo. */
+    private fun readSafe(): SystemStatus = runCatching { read() }.getOrElse { e ->
+        com.wangzan101.mika.diag.MikaLog.w("MikaStatus", "system status read failed", e)
+        SystemStatus(
+            sdkInt = Build.VERSION.SDK_INT,
+            builtinShell = shell.status.value,
+            accessibility = AccessibilityState.Off,
+            notificationsAllowed = false,
+        )
     }
 
     private fun read(): SystemStatus {

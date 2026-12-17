@@ -3,6 +3,7 @@ package com.wangzan101.mika.assistant
 import android.app.role.RoleManager
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.provider.Settings
 import com.wangzan101.mika.cap.phone.PhoneServices
 
@@ -11,9 +12,14 @@ import com.wangzan101.mika.cap.phone.PhoneServices
  * 只能由用户在系统设置里选;内置助手(shell 身份)连着时可以替用户一步设好,和用户在设置里选是同一个系统命令。
  */
 object AssistantRole {
-    fun held(context: Context): Boolean = runCatching {
-        context.getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_ASSISTANT)
-    }.getOrDefault(false)
+    fun held(context: Context): Boolean {
+        // RoleManager é API 29+; no Mika Legacy (Android 8) o assistente é o
+        // VoiceInteractionService, sem papel moderno para consultar.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+        return runCatching {
+            context.getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_ASSISTANT)
+        }.getOrDefault(false)
+    }
 
     /**
      * 系统里选默认数字助理的那一页:先「辅助与语音输入」,没有就「默认应用」,都没有打开设置首页。
@@ -23,7 +29,7 @@ object AssistantRole {
         .map { Intent(it).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
         .first { it.resolveActivity(context.packageManager) != null || it.action == Settings.ACTION_SETTINGS }
 
-    fun command(packageName: String) = "cmd role add-role-holder ${RoleManager.ROLE_ASSISTANT} $packageName"
+    fun command(packageName: String) = "cmd role add-role-holder android.app.role.ASSISTANT $packageName"
 
     /** 经内置助手设成默认数字助理;返回设好了没有。 */
     suspend fun setByShell(context: Context): Boolean {

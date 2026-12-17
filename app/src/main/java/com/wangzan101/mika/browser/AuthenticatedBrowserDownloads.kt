@@ -7,6 +7,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.provider.MediaStore.MediaColumns
@@ -30,7 +31,12 @@ import java.util.concurrent.ConcurrentHashMap
 internal class AuthenticatedBrowserDownloads(context: Context) {
     private val resolver = context.contentResolver
     private val packageName = context.packageName
-    private val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+    // MediaStore.Downloads/VOLUME_EXTERNAL_PRIMARY são API 29+; na API 26-28
+    // usa-se a colecção Files clássica com DATA (ver create()), para downloads
+    // com cookie/blob/data não falharem em silêncio no Android 8.
+    private val collection: Uri = if (Build.VERSION.SDK_INT >= 29)
+        MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+    else MediaStore.Files.getContentUri("external")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val client = browserDownloadClient(NetProxy.shared.client()) { url ->
         runBlocking(Dispatchers.Main.immediate) { WebTab.cookieManager().getCookie(url) }
@@ -45,9 +51,11 @@ internal class AuthenticatedBrowserDownloads(context: Context) {
     // The first use in this process runs before any transfer creates a pending row.
     private val cleanInterrupted by lazy {
         runCatching {
-            resolver.query(collection, arrayOf(MediaColumns._ID), queryArgs(pending = true), null)?.use { cursor ->
+            if (Build.VERSION.SDK_INT < 29) return@runCatching // sem IS_PENDING clássico
+            val col = collection
+            resolver.query(col, arrayOf(MediaColumns._ID), queryArgs(pending = true), null)?.use { cursor ->
                 buildList { while (cursor.moveToNext()) add(cursor.getLong(0)) }
-            }.orEmpty().forEach { delete(ContentUris.withAppendedId(collection, it)) }
+            }.orEmpty().forEach { delete(ContentUris.withAppendedId(col, it)) }
         }
     }
 
@@ -95,7 +103,8 @@ internal class AuthenticatedBrowserDownloads(context: Context) {
                 }
             } ?: throw IOException("Cannot open download")
             currentCoroutineContext().ensureActive()
-            if (resolver.update(uri, ContentValues().apply { put(MediaColumns.IS_PENDING, 0) }, null, null) != 1) {
+            if (Build.VERSION.SDK_INT >= 29 &&
+                resolver.update(uri, ContentValues().apply { put(MediaColumns.IS_PENDING, 0) }, null, null) != 1) {
                 throw IOException("Cannot publish download")
             }
             published = true
@@ -120,8 +129,14 @@ internal class AuthenticatedBrowserDownloads(context: Context) {
     /** 在下载目录里建一条待发布的记录。 */
     private fun create(name: String, mime: String?): Uri? = resolver.insert(collection, ContentValues().apply {
         put(MediaColumns.DISPLAY_NAME, name)
-        put(MediaColumns.RELATIVE_PATH, DIRECTORY)
-        put(MediaColumns.IS_PENDING, 1)
+        if (Build.VERSION.SDK_INT >= 29) {
+            put(MediaColumns.RELATIVE_PATH, DIRECTORY)
+            put(MediaColumns.IS_PENDING, 1)
+        } else {
+            com.wangzan101.mika.compat.LegacyCompat
+                .legacyDownloadData(DIRECTORY.trimEnd('/'), name)
+                ?.let { put(MediaColumns.DATA, it) }
+        }
         mime?.takeIf { it.isNotBlank() }?.let { put(MediaColumns.MIME_TYPE, it) }
     })
 
@@ -129,7 +144,11 @@ internal class AuthenticatedBrowserDownloads(context: Context) {
         cleanInterrupted
         val active = transfers.values.map { it.item }
         val completed = runCatching {
-            resolver.query(collection, COLUMNS, queryArgs(pending = false), null)?.use { cursor ->
+            // Na API 26-28 a query por RELATIVE_PATH/IS_PENDING não existe;
+            // listam-se só os activos (os concluídos ficam no DownloadManager/ficheiros)
+            if (Build.VERSION.SDK_INT < 29) return@runCatching emptyList()
+            val col = collection
+            resolver.query(col, COLUMNS, queryArgs(pending = false), null)?.use { cursor ->
                 buildList {
                     while (cursor.moveToNext()) {
                         val bytes = cursor.getLong(2)
@@ -176,8 +195,10 @@ internal class AuthenticatedBrowserDownloads(context: Context) {
             }
             synchronized(transfer) {
                 if (transfer.call.isCanceled()) return
-                val published = resolver.update(transfer.uri, ContentValues().apply { put(MediaColumns.IS_PENDING, 0) }, null, null)
-                if (published != 1) throw IOException("Cannot publish download")
+                if (Build.VERSION.SDK_INT >= 29) {
+                    val published = resolver.update(transfer.uri, ContentValues().apply { put(MediaColumns.IS_PENDING, 0) }, null, null)
+                    if (published != 1) throw IOException("Cannot publish download")
+                }
                 transfers.remove(id, transfer)
             }
         } catch (_: Exception) {

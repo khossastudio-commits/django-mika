@@ -7,7 +7,8 @@
     <string name="chat_greeting_afternoon">Boa tarde</string>
     <string name="chat_greeting_evening">Boa noite</string>
     <string name="chat_greeting_night">Já é madrugada</string>
-    <string name="chat_empty_prompt">O que o Mika deve fazer?</string>
+    <string name="chat_empty_prompt">O que o Django Mika deve fazer?</string>
+    <string name="chat_welcome_intro">Olá, sou o Django Mika. Peça-me para fazer algo — continuo as tarefas agendadas e os follow-ups mesmo com você offline, no telemóvel e, quando ligados, nos seus computadores e na VPS.</string>
     <string name="chat_example_github_star">Abra https://github.com/wangzan101/mika e dê uma estrela ao projeto.</string>
     <string name="chat_example_follow">Abra o X, pesquise Wang Zan (@wangzan101) e siga a conta.</string>
     <string name="chat_example_group_summary">Abra o WhatsApp e resuma as mensagens não lidas de hoje, destacando tudo o que precisa da minha resposta.</string>

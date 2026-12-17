@@ -200,7 +200,11 @@ internal fun CallRuntime.managedCallPresent(): Boolean? = try {
     null
 }
 
-internal fun CallRuntime.isEmergency(number: String): Boolean? = runCatching { telephony?.isEmergencyNumber(number) }.getOrNull()
+internal fun CallRuntime.isEmergency(number: String): Boolean? = runCatching {
+    // TelephonyManager.isEmergencyNumber é API 29+; antes usa-se o clássico
+    if (Build.VERSION.SDK_INT >= 29) telephony?.isEmergencyNumber(number)
+    else @Suppress("DEPRECATION") android.telephony.PhoneNumberUtils.isEmergencyNumber(number)
+}.getOrNull()
 
 internal fun CallRuntime.carrierCall(call: Call): Boolean {
     val d = call.details ?: return false

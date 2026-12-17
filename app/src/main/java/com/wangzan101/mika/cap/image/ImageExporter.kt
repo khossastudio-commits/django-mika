@@ -22,9 +22,10 @@ class ImageExporter(private val context: Context) {
         val display = if (name.substringAfterLast('.', "").isEmpty()) "$name.${extensionOf(mime)}" else name
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, display)
-            put(MediaStore.Images.Media.RELATIVE_PATH, "$DIRECTORY/")
+            if (android.os.Build.VERSION.SDK_INT >= 29) put(MediaStore.Images.Media.RELATIVE_PATH, "$DIRECTORY/")
             put(MediaStore.Images.Media.MIME_TYPE, mime)
-            put(MediaStore.Images.Media.IS_PENDING, 1)
+            if (android.os.Build.VERSION.SDK_INT >= 29) put(MediaStore.Images.Media.IS_PENDING, 1)
+            com.wangzan101.mika.compat.LegacyCompat.legacyDownloadData(DIRECTORY, display)?.let { put(MediaStore.MediaColumns.DATA, it) }
         }
         val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
             ?: throw IllegalStateException("MediaStore insert failed")
@@ -40,7 +41,7 @@ class ImageExporter(private val context: Context) {
                     }
                 }
             } ?: throw IllegalStateException("MediaStore openOutputStream failed")
-            resolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
+            if (android.os.Build.VERSION.SDK_INT >= 29) resolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null) // IS_PENDING é API 29+
         } catch (e: Throwable) {
             runCatching { resolver.delete(uri, null, null) }
             throw e
@@ -51,6 +52,7 @@ class ImageExporter(private val context: Context) {
 
     /** 删掉本 App 在「相册/Mika」里留下的、没写完的条目(写到一半进程被杀会留下 IS_PENDING 的空壳)。启动时调用。 */
     fun cleanPending() {
+        if (android.os.Build.VERSION.SDK_INT < 29) return // MediaStore pendente é API 29
         val resolver = context.contentResolver
         val args = Bundle().apply {
             putString(ContentResolver.QUERY_ARG_SQL_SELECTION,

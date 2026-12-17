@@ -324,7 +324,7 @@ suspend fun ProviderStore.listModels(kind: ProviderConfig.Kind, baseUrl: String,
 
 /** 重新列一个已连接服务商的模型:用存着的 Key;订阅登录用访问令牌(快过期先换新的)。 */
 suspend fun ProviderStore.listModels(p: Provider): ModelListResult {
-    if (p.kind != ProviderConfig.Kind.ChatGpt && p.kind != ProviderConfig.Kind.Xai) {
+    if (p.kind != ProviderConfig.Kind.ChatGpt && p.kind != ProviderConfig.Kind.Xai && p.kind != ProviderConfig.Kind.Codex) {
         val key = activeApiKey(p.id) ?: providerKeys(p.id).firstOrNull()
         return listModels(p.kind, p.baseUrl, key, p.sessionHeader)
     }

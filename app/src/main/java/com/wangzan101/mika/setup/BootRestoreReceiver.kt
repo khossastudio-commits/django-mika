@@ -16,7 +16,11 @@ class BootRestoreReceiver : BootRestoreHandler() {
         val restart = isRestart(intent.action)
         if (restart || intent.action == Intent.ACTION_TIME_CHANGED ||
             intent.action == AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED ||
-            intent.action == Intent.ACTION_TIMEZONE_CHANGED) TriggerRuntime.rearm(context)
+            intent.action == Intent.ACTION_TIMEZONE_CHANGED) {
+            TriggerRuntime.rearm(context)
+            // Follow-ups pendentes: rearmar o alarme e disparar o que venceu com o telemóvel desligado
+            com.wangzan101.mika.followup.FollowUps.rearm(context)
+        }
         // 换了时区:跟随设备时区的当地时间计划立刻按新时区重算(内部会重新布置闹钟),显式钉了其他时区的不动
         if (intent.action == Intent.ACTION_TIMEZONE_CHANGED) TriggerRuntime.syncTimeZone(context)
         // 开机或更新后局域网那种电脑连接开着就重新监听(USB 那种不跨重启:换了开机编号,这里已按关着算,上次的连接信息也清掉)

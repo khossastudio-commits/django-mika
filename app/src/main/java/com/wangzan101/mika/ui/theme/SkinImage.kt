@@ -55,16 +55,19 @@ object SkinImage {
         val metrics = context.resources.displayMetrics
         val maxSide = max(metrics.widthPixels, metrics.heightPixels)
         val bitmap = try {
-            ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
-                val w = info.size.width
-                val h = info.size.height
-                val scale = minOf(1f, maxSide.toFloat() / max(w, h))
-                decoder.setTargetSize((w * scale).toInt().coerceAtLeast(1), (h * scale).toInt().coerceAtLeast(1))
-                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            if (com.wangzan101.mika.compat.LegacyImageDecode.hasImageDecoder) {
+                ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
+                    val w = info.size.width
+                    val h = info.size.height
+                    val scale = minOf(1f, maxSide.toFloat() / max(w, h))
+                    decoder.setTargetSize((w * scale).toInt().coerceAtLeast(1), (h * scale).toInt().coerceAtLeast(1))
+                    decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                }
+            } else {
+                com.wangzan101.mika.compat.LegacyImageDecode.fromUri(context, uri, maxSide)
+                    ?: return@withContext false
             }
-        } catch (e: IOException) {
-            return@withContext false
-        } catch (e: RuntimeException) {
+        } catch (e: Throwable) {
             return@withContext false
         }
         val hue = SkinAccent.hue(pixels(shrink(bitmap, 48)))

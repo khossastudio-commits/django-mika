@@ -148,7 +148,10 @@ object PairingNotifier {
     fun ensureChannel(context: Context): ChannelPlan {
         val nm = context.getSystemService(NotificationManager::class.java)
         val existing = PairingChannel.IDS.mapNotNull { id ->
-            nm.getNotificationChannel(id)?.let { ChannelSnapshot(id, it.importance, it.hasUserSetImportance()) }
+            // hasUserSetImportance é API 29+; antes assume-se não mexido pelo utilizador
+            nm.getNotificationChannel(id)?.let {
+                ChannelSnapshot(id, it.importance, Build.VERSION.SDK_INT >= 29 && it.hasUserSetImportance())
+            }
         }
         val plan = PairingChannel.plan(existing)
         if (plan is ChannelPlan.Create) {
@@ -188,7 +191,10 @@ object PairingNotifier {
                 val action = Notification.Action.Builder(null, PhoneSetupCopy.NOTIFY_ACTION, reply)
                     .addRemoteInput(input)
                     .setAllowGeneratedReplies(false)
-                    .setSemanticAction(Notification.Action.SEMANTIC_ACTION_REPLY)
+                // setSemanticAction é API 28+
+                if (Build.VERSION.SDK_INT >= 28) {
+                    action.setSemanticAction(Notification.Action.SEMANTIC_ACTION_REPLY)
+                }
                 // 锁着屏也能直接填,不先要求解锁
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) action.setAuthenticationRequired(false)
                 val text = notice.error ?: PhoneSetupCopy.NOTIFY_ENTER_TEXT

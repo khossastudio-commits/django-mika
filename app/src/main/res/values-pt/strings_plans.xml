@@ -6,6 +6,15 @@
     <string name="trigger_not_started">A tarefa agendada não foi iniciada</string>
     <string name="trigger_interrupted_body">Uma tarefa agendada foi interrompida e não é possível confirmar o resultado. Verifique primeiro o que realmente aconteceu; o Mika não vai repeti-la automaticamente.</string>
     <string name="trigger_unconfirmed">O resultado da tarefa agendada precisa ser verificado</string>
+    <string name="followup_notif_title">Follow-up do Mika</string>
+    <string name="followup_kind_awaiting_reply">À espera de resposta</string>
+    <string name="followup_kind_deadline">Prazo</string>
+    <string name="followup_kind_verification">Verificar o resultado</string>
+    <string name="followup_resume_notif_body">A verificar agora: %1$s</string>
+    <string name="followup_report_body">Follow-up vencido (%1$s): %2$s\n\n%3$s\n\nNada foi enviado, pago, apagado ou ligado automaticamente. Se um próximo passo fizer alguma dessas coisas, precisa primeiro da sua confirmação nova.</string>
+    <string name="followup_default_check">Se o assunto pendente avançou, teve resposta ou chegou ao prazo.</string>
+    <string name="followup_no_irreversible">nenhum registado</string>
+    <string name="followup_resume_goal">Verificação de follow-up (%1$s): %2$s\nContexto: %3$s\nO que verificar: %4$s\nVerifique primeiro o estado real actual e depois reporte com clareza o que encontrou, o que continua pendente e o próximo passo. Não diga que está resolvido sem ter visto que está. Regra dura: este follow-up nunca deve repetir sozinho uma acção irreversível (enviar, pagar, apagar, ligar, publicar), e uma aprovação anterior não conta como confirmação agora. Se esse passo ainda for preciso (%5$s), mostre ao utilizador os detalhes exactos, peça confirmação nova e aguarde. Se continuar à espera de alguém ou de alguma coisa, diga quando deve ser verificado outra vez e agende essa verificação.</string>
     <string name="trigger_alarm_title">As tarefas agendadas precisam da permissão “Alarmes e lembretes”</string>
     <string name="trigger_alarm_body">Sem ela, as tarefas agendadas podem atrasar ou não rodar. Toque aqui para ativá-la.</string>
     <string name="op_failed">Algo deu errado</string>

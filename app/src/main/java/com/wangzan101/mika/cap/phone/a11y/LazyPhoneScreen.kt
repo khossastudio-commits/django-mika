@@ -39,6 +39,13 @@ class LazyPhoneScreen(
     private val calendarBulkWriter: (suspend (List<SystemAction.AddCalendarEvent>) -> SystemActionResult)? = null,
     /** 音量、媒体键(整机生效):不用接上手机就能按;null 时和别的键一样投给屏幕。 */
     private val deviceKey: ((Int) -> ActionResult)? = null,
+    /**
+     * Fallback Legacy (Intent directo na tela real) para abrir app/link/partilhar quando
+     * o caminho moderno (helper + ecrã virtual) não liga. Abrir não precisa de helper;
+     * operar dentro da app continua a precisar de acessibilidade/helper.
+     */
+    private val legacyLauncher: (suspend (packageName: String) -> ActionResult)? = null,
+    private val legacyLink: (suspend (action: String?, uri: String?, packageName: String?) -> ActionResult)? = null,
     private val acquire: suspend () -> ScreenPort,
 ) : ScreenPort {
     private val lock = Mutex()
@@ -68,7 +75,8 @@ class LazyPhoneScreen(
     override val appAccess: AppAccessPolicy get() = port?.appAccess ?: AppAccessPolicy.ALLOW
     override suspend fun checkAppAccess() { port?.checkAppAccess() }
 
-    override suspend fun openApp(packageName: String, cold: Boolean): ActionResult = built()?.openApp(packageName, cold) ?: unavailable()
+    override suspend fun openApp(packageName: String, cold: Boolean): ActionResult =
+        built()?.openApp(packageName, cold) ?: legacyLauncher?.invoke(packageName) ?: unavailable()
     override suspend fun takeUserApp(): ActionResult = built()?.takeUserApp() ?: unavailable()
     override suspend fun presentToUser(): ActionResult = port?.presentToUser() ?: ActionResult.Failed("nothing_to_present")
     override suspend fun openAppCopy(packageName: String, userId: Int, cold: Boolean): ActionResult =
@@ -77,7 +85,7 @@ class LazyPhoneScreen(
     override suspend fun awaitAppFree(packageName: String, userId: Int?, timeoutMs: Long): AppWait =
         port?.awaitAppFree(packageName, userId, timeoutMs) ?: AppWait.Unsupported
     override suspend fun openLink(action: String?, uri: String?, packageName: String?): ActionResult =
-        built()?.openLink(action, uri, packageName) ?: unavailable()
+        built()?.openLink(action, uri, packageName) ?: legacyLink?.invoke(action, uri, packageName) ?: unavailable()
     override suspend fun shareText(packageName: String, text: String): ActionResult = built()?.shareText(packageName, text) ?: unavailable()
     override suspend fun shareAudio(packageName: String, path: String, text: String?): ActionResult =
         built()?.shareAudio(packageName, path, text) ?: unavailable()

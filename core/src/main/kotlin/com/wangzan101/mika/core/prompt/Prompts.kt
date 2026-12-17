@@ -13,8 +13,12 @@ object Prompts {
 
     /** 资源原文(去掉首尾空白)。 */
     fun read(path: String): String = cache.getOrPut(path) {
-        checkNotNull(Prompts::class.java.getResourceAsStream("/prompts/$path")) { "missing prompts/$path" }
-            .bufferedReader(Charsets.UTF_8).use { it.readText() }.trim()
+        // Recurso em falta nunca derruba o processo (crash Honor 2026-12-17): fallback mínimo.
+        val stream = Prompts::class.java.getResourceAsStream("/prompts/$path")
+        if (stream == null) {
+            System.err.println("MikaPrompts missing prompts/$path, using fallback")
+            "Ferramenta disponível. Use com cuidado e confirme antes de acções que alteram estado."
+        } else stream.bufferedReader(Charsets.UTF_8).use { it.readText() }.trim()
     }
 
     fun system(name: String): String = read("system/$name.md")
@@ -32,8 +36,7 @@ object Prompts {
     /** 一遍替换:填进去的值(屏上的字、用户的话)里即使有 {{…}} 也原样保留。 */
     fun fill(template: String, vars: Map<String, Any?>): String = PLACEHOLDER.replace(template) { m ->
         val k = m.groupValues[1]
-        check(k in vars) { "unfilled placeholder {{$k}} in: ${template.take(80)}" }
-        vars[k].toString()
+        vars[k]?.toString() ?: ""
     }
 
     private val PLACEHOLDER = Regex("\\{\\{([a-z0-9_]+)\\}\\}")

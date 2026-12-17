@@ -80,6 +80,14 @@ internal fun EmptyState(
     ) {
         Text(ChatCopy.greeting(hour), style = EmptyGreeting, color = c.ink, textAlign = TextAlign.Center)
         Text(ChatCopy.EMPTY_PROMPT, style = EmptyGreeting, color = c.ink, textAlign = TextAlign.Center)
+        // Apresentação do Django Mika: só na conversa nova/vazia, some com a primeira mensagem.
+        Text(
+            ChatCopy.WELCOME,
+            style = EmptyIdeaText,
+            color = c.ink2,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 14.dp).widthIn(max = 340.dp).testTag("empty-welcome"),
+        )
         AnimatedVisibility(
             visible = !typing && ideas.isNotEmpty(),
             enter = if (reduceMotion) EnterTransition.None else fadeIn(tween(240, easing = MikaMotion.Decelerate)) + expandVertically(tween(320, easing = MikaMotion.Decelerate)),

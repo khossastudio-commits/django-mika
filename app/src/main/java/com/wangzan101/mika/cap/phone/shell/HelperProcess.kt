@@ -327,11 +327,11 @@ object HelperProcess {
         @SuppressLint("DiscouragedPrivateApi")
         private fun signedAsPinned(): Boolean = runCatching {
             val pm = context.packageManager
-            val flags = PackageManager.GET_SIGNING_CERTIFICATES
+            val flags = com.wangzan101.mika.compat.LegacyCompat.signingFlags() // signingInfo é API 28+
             val info = if (userId == 0) pm.getPackageInfo(packageName, flags)
             else pm.javaClass.getMethod("getPackageInfoAsUser", String::class.java, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType)
                 .invoke(pm, packageName, flags, userId) as PackageInfo
-            val signers = info.signingInfo?.apkContentsSigners?.map { it.toByteArray() }
+            val signers = com.wangzan101.mika.compat.LegacyCompat.signerCertBytes(info)
             info.applicationInfo?.uid == appUid && HelperHandoff.certPin(signers) == certPin
         }.getOrElse { t ->
             MikaLog.w(TAG, "cannot read signing info of $packageName", t)

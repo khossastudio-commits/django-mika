@@ -37,7 +37,12 @@ open class SandboxForeground : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // startForegroundService 之后必须尽快进入前台
-        startForeground(ID, notification(null), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        // startForeground com tipo é API 29+; no Legacy usa o clássico.
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            startForeground(ID, notification(null), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        } else {
+            startForeground(ID, notification(null))
+        }
         if (watcher?.isActive == true) return START_NOT_STICKY
         watcher = scope.launch {
             val nm = getSystemService(NotificationManager::class.java)

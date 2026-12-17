@@ -29,8 +29,8 @@
     <string name="heads_up_also">"O mesmo vale para “%1$s”. "</string>
     <string name="heads_up_body">%1$s, estas notificações agora chegam em silêncio na barra e são fáceis de perder. %2$sToque em “%3$s” e ative “Exibir na tela”.</string>
     <string name="heads_up_path">Configurações › Apps › Mika › Notificações › %1$s › Exibir na tela (alguns celulares chamam de “Banner” ou “Notificação flutuante”)</string>
-    <string name="banner_too_old">Controle do celular indisponível</string>
-    <string name="banner_too_old_detail">Conversa, web e tarefas no sandbox estão disponíveis; o controle do celular exige Android 12 ou superior</string>
+    <string name="banner_too_old">Controlo Legacy (Android 8–11)</string>
+    <string name="banner_too_old_detail">Apps abrem na sua tela real; ative a acessibilidade para ler e operar. Sem Depuração sem fio no Android 8</string>
     <string name="learn_more">Saiba mais</string>
     <string name="banner_not_paired">O controle do celular não está configurado</string>
     <string name="banner_not_paired_detail">Configure para o Mika poder usar apps no seu celular</string>
@@ -58,8 +58,8 @@
     <string name="allow">Permitir</string>
     <string name="banner_focus">No Android 12–13, o trabalho em segundo plano pode tirar o foco da sua tela</string>
     <string name="banner_focus_detail">Recomendado Android 14 ou superior</string>
-    <string name="explain_too_old">O controle do celular exige Android 12 ou superior</string>
-    <string name="explain_too_old_body">O Mika usa apps em uma tela virtual separada. Isso exige Android 12 ou superior; este celular roda o Android %1$s. Você ainda pode usar conversa, web e tarefas no sandbox.</string>
+    <string name="explain_too_old">Controlo Legacy neste telemóvel</string>
+    <string name="explain_too_old_body">Este telemóvel tem Android %1$s, por isso não há tela virtual de fundo nem Depuração sem fio. O Django Mika abre apps na sua tela real e, com a acessibilidade ligada, lê e opera o que está a aparecer. Ações sensíveis continuam a pedir confirmação.</string>
     <string name="explain_a11y_off">Ative o serviço de acessibilidade</string>
     <string name="explain_a11y_off_body">O Mika usa o serviço de acessibilidade para ler e controlar a própria tela virtual. Encontre o Mika em Acessibilidade nas configurações do sistema (em alguns celulares fica em “Apps baixados” ou “Serviços instalados”) e ative.</string>
     <string name="explain_a11y_not_running_body">As configurações do sistema mostram o serviço de acessibilidade do Mika como ativado, mas ele não está realmente em execução (isso costuma acontecer depois que o Mika é forçado a parar). Desative o Mika nas configurações de acessibilidade e ative de novo.</string>

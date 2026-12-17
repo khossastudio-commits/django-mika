@@ -59,12 +59,23 @@ class BrowserDownloads(context: Context, dir: File) {
         if (needsCookies) return authenticated.enqueue(target, userAgent, suggested, mime)
         val m = manager ?: return null
         val name = DownloadNames.unique(suggested, existingNames(m))
-        val request = DownloadManager.Request(Uri.parse(target))
-            .setTitle(name)
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            .setAllowedOverMetered(true)
-            .setAllowedOverRoaming(false)
-            .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+        // API 26-28: destino público exige WRITE_EXTERNAL_STORAGE (nunca pedida);
+        // usa-se a pasta externa da app, sem permissão. Construir o pedido
+        // também pode falhar — nunca crashar o enqueue.
+        val request = runCatching {
+            DownloadManager.Request(Uri.parse(target))
+                .setTitle(name)
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setAllowedOverMetered(true)
+                .setAllowedOverRoaming(false)
+                .apply {
+                    if (android.os.Build.VERSION.SDK_INT >= 29) {
+                        setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+                    } else {
+                        setDestinationInExternalFilesDir(app, Environment.DIRECTORY_DOWNLOADS, name)
+                    }
+                }
+        }.getOrNull() ?: return null
         mime?.takeIf { it.isNotBlank() }?.let(request::setMimeType)
         userAgent.takeIf { it.isNotBlank() }?.let { request.addRequestHeader("User-Agent", it) }
         val id = runCatching { m.enqueue(request) }.getOrNull() ?: return null

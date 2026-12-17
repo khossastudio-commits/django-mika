@@ -15,6 +15,9 @@ import com.wangzan101.mika.core.model.takeWhole
 import com.wangzan101.mika.core.trigger.Scheduled
 import com.wangzan101.mika.core.trigger.TriggerDefinition
 import com.wangzan101.mika.core.trigger.ScheduleAdmin
+import com.wangzan101.mika.core.followup.FollowUpPort
+import com.wangzan101.mika.core.remote.RemoteDevicePort
+import com.wangzan101.mika.core.connectors.ConnectorPort
 import com.wangzan101.mika.core.run.ChildRunHost
 import com.wangzan101.mika.core.run.RunSpec
 
@@ -61,6 +64,12 @@ internal class ToolConfig(
     val skillFetch: com.wangzan101.mika.core.learn.skills.SkillFetch? = null,
     /** 不开浏览器把一页取成文字;为空时不提供 web_fetch,只能用浏览器读页面。 */
     val webFetch: com.wangzan101.mika.core.search.WebFetch? = null,
+    /** Follow-ups desta conversa (verificar assuntos pendentes mais tarde); vazio = não oferecer a ferramenta followup. */
+    val followUps: FollowUpPort? = null,
+    /** Computadores registados do utilizador via SSH; vazio = não oferecer a ferramenta remote_device. */
+    val remoteDevices: RemoteDevicePort? = null,
+    /** Contas ligadas (Gmail/Drive/Calendário/Facebook); vazio = não oferecer a ferramenta connector. */
+    val connectors: ConnectorPort? = null,
 )
 
 /** 一个任务里按规矩不收的记忆写入,到这么多条为止不计入连续失败;再多就照常计(见 [ToolContext.noteMemoryRefusal])。 */

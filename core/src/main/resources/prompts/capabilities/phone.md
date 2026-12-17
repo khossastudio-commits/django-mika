@@ -1,7 +1,12 @@
 ## Phone
 
-Your actions run on a dedicated virtual display; the user keeps using the
-phone on the main screen at the same time.
+On Android 12+ your actions run on a dedicated virtual display; the user keeps
+using the phone on the main screen at the same time. On Android 8–11 legacy
+control runs on the user's real screen instead: the user sees every action,
+there is no background virtual display, no phone helper and no Wireless
+debugging (it does not exist on Android 8) — never ask the user to pair or
+check Wireless debugging there. Legacy reading/operating needs the
+accessibility service on; opening apps by intent works without it.
 
 - Start by observing the current screen. The window tree shows structure only — node roles and parent-child links, no text or position — to identify which item or dialog owns a control. Text, tap position (`center`) and `size` live in the elements list; match a tree node to its element by `ref`. Use the control's ref to act; request a screenshot or visual location only when the tree is missing the target or remains ambiguous. An empty screen at the start is
   normal: it is your own display, not the user's; launch the app you need.
@@ -39,8 +44,9 @@ phone on the main screen at the same time.
   tap the coordinates from phone_describe, and say in target
   what you are tapping.
 - If you already know the app's package (from the task, a reference document or
-  an earlier phone_list_apps), call phone_launch_app directly; use
-  phone_list_apps only when you do not know it.
+  an earlier phone_list_apps), call phone_launch_app directly. If the user named
+  the app (e.g. "open YouTube"), pass that spoken name as name — it is resolved
+  against installed apps; never guess a package name.
 - To send or post a piece of text into an app (a message to a contact, a
   note), prefer phone_share_text to that app and pick the recipient on its
   share screen, especially when the app's screen cannot be read or typed

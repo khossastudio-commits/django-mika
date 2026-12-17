@@ -96,6 +96,8 @@
     <string name="tool_open_link">Abrir link</string>
     <string name="tool_spawn_agent">Iniciar uma subtarefa para pesquisar</string>
     <string name="tool_schedule_task">Gerenciar tarefas agendadas</string>
+    <string name="tool_followup">Gerenciar acompanhamentos</string>
+    <string name="tool_remote_device">Trabalhar no meu computador</string>
     <string name="tool_profile_edit">Editar “Sobre você”</string>
     <string name="tool_do_each">Repetir em cada item</string>
     <string name="tool_history_read">Rever esta conversa</string>
@@ -109,5 +111,6 @@
     <string name="tool_task_memory_search">Pesquisar tarefas anteriores</string>
     <string name="tool_task_memory_timeline">Ler as etapas de uma tarefa anterior</string>
     <string name="tool_task_memory_step">Ler uma etapa de uma tarefa anterior</string>
+    <string name="tool_list_directory_hints">Ver pastas do dispositivo</string>
     <string name="tool_update_directory_description">Atualizar descrição da pasta</string>
 </resources>

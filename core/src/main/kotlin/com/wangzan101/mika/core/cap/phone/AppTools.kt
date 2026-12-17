@@ -90,16 +90,26 @@ internal object LaunchApp : PhoneTool {
     override val logged = true
     override val def = ToolDef("phone_launch_app", Prompts.tool("phone_launch_app"),
         mapOf(
-            "package" to str("Exact package name, e.g. com.example.app."),
+            "package" to str("Exact package name, e.g. com.example.app. Give this or name."),
+            "name" to str("Spoken/display name of the app as the user said it, e.g. YouTube or WhatsApp. Resolved against installed apps; give this or package."),
             "cold" to bool("Restart the app first (default false)."),
             "user" to int("Only to open another copy of the app (a clone or work-profile copy): the user value of that copy's phone_list_apps entry. Leave out for the main app.", min = 0, max = MAX_USER),
             "wait" to int("Only when another task is using this app: seconds to wait for it to be free, then open it (at most $MAX_WAIT_S). Leave out to get the in-use result at once.", min = 1, max = MAX_WAIT_S),
         ),
-        listOf("package"))
+        emptyList())
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
-        val p = a.str("package")!!
-        if (!LinkPolicy.PACKAGE.matches(p)) throw ArgError("package", "must be an Android package name")
+        val named = a.str("name")?.trim()?.takeIf { it.isNotEmpty() }
+        val given = a.str("package")?.trim()?.takeIf { it.isNotEmpty() }
+        // Nome falado («YouTube») resolve-se contra as apps instaladas, sem adivinhar pacote.
+        // Um «package» que não é pacote (nome dito pelo utilizador) também resolve por nome.
+        val p = when {
+            given != null && LinkPolicy.PACKAGE.matches(given) -> given
+            named != null || given != null -> resolveByName(named ?: given!!, ctx)
+                ?: return ctx.action(ActionResult.Failed("app_not_found",
+                    "No installed app matches '${named ?: given}'. Use phone_list_apps and pass the exact package."))
+            else -> throw ArgError("package", "give package or name")
+        }
         val user = a.int("user", 0, MAX_USER)
         val cold = a.bool("cold", false)
         val wait = a.int("wait", 1, MAX_WAIT_S)
@@ -126,8 +136,22 @@ internal object LaunchApp : PhoneTool {
         return unreadable(ctx, p, skipSplashAd(ctx, p, opened, r))
     }
 
+    /** Nome falado → pacote instalado: exacto, depois prefixo, depois contém (sem acentos/caixa). Ambíguo não adivinha. */
+    private suspend fun resolveByName(name: String, ctx: ToolContext): String? {
+        val wanted = normalizeAppName(name)
+        if (wanted.isEmpty()) return null
+        val apps = ctx.phone.screen.listApps()
+        val exact = apps.filter { normalizeAppName(it.second) == wanted }
+        if (exact.size == 1) return exact.single().first
+        if (exact.size > 1) return null
+        val prefix = apps.filter { normalizeAppName(it.second).startsWith(wanted) }
+        if (prefix.size == 1) return prefix.single().first
+        val contains = apps.filter { wanted in normalizeAppName(it.second) }
+        return contains.singleOrNull()?.first
+    }
+
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext) =
-        o.argStr("package")?.let { p -> (o["user"] as? JsonPrimitive)?.contentOrNull?.let { "$p (user $it)" } ?: p }
+        (o.argStr("package") ?: o.argStr("name"))?.let { p -> (o["user"] as? JsonPrimitive)?.contentOrNull?.let { "$p (user $it)" } ?: p }
 
     override fun observations(o: JsonObject, r: ToolExecution, log: EvidenceLog): List<Observation> {
         if (r.content["ok"] != JsonPrimitive(true)) return emptyList()
@@ -263,3 +287,10 @@ private suspend fun unreadable(ctx: ToolContext, p: String, r: ToolExecution): T
     if (s?.unreadableApp != p || s.elements.any { it.meaningful }) return r
     return withHint(ToolExecution(JsonObject(r.content + ("readable" to JsonPrimitive(false))), changed = r.changed), Feedback.format("unreadable_window", "app" to p))
 }
+
+/** Normaliza nome de app para comparar: minúsculas, sem acentos nem pontuação/espaços. */
+internal fun normalizeAppName(s: String): String =
+    java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
+        .replace(Regex("\\p{Mn}+"), "")
+        .lowercase()
+        .replace(Regex("[^a-z0-9]+"), "")

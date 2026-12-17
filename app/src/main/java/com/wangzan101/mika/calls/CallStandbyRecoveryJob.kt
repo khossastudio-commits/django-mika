@@ -62,7 +62,7 @@ class CallStandbyRecoveryJob : JobService() {
         internal fun systemAllowsScheduledStart(context: Context): Boolean = runCatching {
             CallStandbyPolicy.systemAllowsScheduledStart(
                 Build.VERSION.SDK_INT,
-                backgroundRestricted = context.getSystemService(ActivityManager::class.java)?.isBackgroundRestricted != false,
+                backgroundRestricted = com.wangzan101.mika.compat.LegacyCompat.isBackgroundRestricted(context),
                 ignoringBatteryOptimizations =
                     context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) == true,
             )

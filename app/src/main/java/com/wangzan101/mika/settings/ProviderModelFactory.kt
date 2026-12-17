@@ -24,6 +24,7 @@ import com.wangzan101.mika.core.model.usage.UsageSource
 import com.wangzan101.mika.core.model.usage.metered
 import java.util.concurrent.TimeUnit
 import com.wangzan101.mika.settings.ProviderStore.Companion.http
+import com.wangzan101.mika.settings.ProviderStore.Companion.CODEX_ACCOUNT
 import com.wangzan101.mika.settings.ProviderStore.Companion.XAI_ACCOUNT
 import com.wangzan101.mika.settings.ProviderStore.Companion.adapterFor
 import com.wangzan101.mika.settings.ProviderStore.Companion.get
@@ -286,7 +287,7 @@ internal fun ProviderStore.buildModel(cfg: ProviderConfig, apiKey: String?, endp
 private fun ProviderStore.adapter(cfg: ProviderConfig, apiKey: String?, endpoint: ModelEndpoint?, setup: ClientSetup): ChatModel {
     val (kind, adapterBase) = adapterFor(cfg, endpoint)
     // 订阅登录用服务商当前的地址(登录时可能换过),配置里存的是添加时的
-    val baseUrl = if (cfg.kind == ProviderConfig.Kind.Xai) {
+    val baseUrl = if (cfg.kind == ProviderConfig.Kind.Xai || cfg.kind == ProviderConfig.Kind.Codex) {
         provider(cfg.providerId)?.baseUrl?.takeIf { it.isNotBlank() } ?: adapterBase
     } else adapterBase
     val defaultHttp = http
@@ -332,5 +333,19 @@ private fun ProviderStore.adapter(cfg: ProviderConfig, apiKey: String?, endpoint
         ProviderConfig.Kind.Xai ->
             ResponsesModel(baseUrl, accountTokensFor(cfg.providerId), cfg.model, caps, http, headers = setup.headers,
                 reasoningEffort = setup.reasoningEffort, accountLogin = XAI_ACCOUNT)
+        ProviderConfig.Kind.Codex ->
+            ResponsesModel(baseUrl, accountTokensFor(cfg.providerId), cfg.model, caps, http,
+                headers = setup.headers + codexHeaders(cfg.providerId),
+                reasoningEffort = setup.reasoningEffort, accountLogin = CODEX_ACCOUNT)
+    }
+}
+
+
+/** Codex 接口要的头:账号 id(登录时从 ID 令牌读下、存在会话里)和客户端标识。没有账号 id 就不带那一项。 */
+internal fun ProviderStore.codexHeaders(providerId: String): Map<String, String> {
+    val accountId = accountSession(providerId)?.accountId?.takeIf { it.isNotBlank() }
+    return buildMap {
+        if (accountId != null) put("ChatGPT-Account-Id", accountId)
+        put("originator", "mika")
     }
 }

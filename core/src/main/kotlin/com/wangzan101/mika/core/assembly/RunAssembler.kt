@@ -31,9 +31,15 @@ internal class RunAssembler(private val providers: List<CapabilityProvider>) {
         val capabilities = providers.filter { !spec.guest && (spec.capabilities == null || it.id in spec.capabilities) }
             .mapNotNull { it.open(spec) }
         val general = GeneralGroup.tools.filterNot { (spec.readOnly || child) && it.verb == Verb.MemoryEdit }
+            // FollowUp fica de fora desta lista de propósito: a retomada de um follow-up corre como
+            // tarefa agendada sem assistência (Trigger/Unattended) e tem de poder completar/cancelar
+            // o assunto ou agendar a próxima verificação. Criar follow-up não é irreversível, o
+            // anti-duplicados e o tecto de tentativas travam cadeias, e a regra dura impede repetir
+            // acções irreversíveis (ver docs/followup.md). schedule_task continua fora: uma tarefa
+            // agendada não cria outras tarefas agendadas.
             .filterNot { spec.provenance.attendance == Attendance.Unattended &&
             it.verb in setOf(Verb.AskUser, Verb.RequestConfirmation, Verb.HandToUser, Verb.ScheduleTask, Verb.ProfileEdit, Verb.SkillSave, Verb.SkillImport, Verb.MemoryEdit) }
-            .filterNot { spec.provenance.origin == RunOrigin.Child && it.verb in setOf(Verb.SpawnAgent, Verb.MemorySave, Verb.MemoryEdit, Verb.ProfileEdit, Verb.ScheduleTask, Verb.SkillSave, Verb.SkillImport,
+            .filterNot { spec.provenance.origin == RunOrigin.Child && it.verb in setOf(Verb.SpawnAgent, Verb.MemorySave, Verb.MemoryEdit, Verb.ProfileEdit, Verb.ScheduleTask, Verb.FollowUp, Verb.SkillSave, Verb.SkillImport,
                 Verb.AskUser, Verb.RequestConfirmation, Verb.HandToUser) }
             .filter { !readOnly || it.risk == Risk.Read }
             // 不是主人在说话:只留不碰主人数据的那几样(白名单,新加的通用工具默认不给)

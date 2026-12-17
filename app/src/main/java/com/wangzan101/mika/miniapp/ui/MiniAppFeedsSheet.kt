@@ -211,10 +211,10 @@ private fun days(weekdays: List<Int>): String = weekdays.filter { it in 1..7 }.d
  * Mika 有没有通知使用权。直接问通知服务（和 ProactiveRuntime.authorized 同一个判断），
  * 不经 `MikaApp.proactive`：那会把主动能力的运行时建起来，只是看一眼面板不该有这个副作用。
  */
-private fun listenerAccess(context: Context): Boolean = runCatching {
-    context.getSystemService(NotificationManager::class.java)
-        .isNotificationListenerAccessGranted(ComponentName(context, NoticeListenerService::class.java))
-}.getOrDefault(false)
+private fun listenerAccess(context: Context): Boolean =
+    com.wangzan101.mika.compat.LegacyCompat.notificationListenerGranted(
+        context, ComponentName(context, NoticeListenerService::class.java),
+    )
 
 /**
  * 去系统的通知使用权页。先启用监听组件：它默认是停用的，主动能力没开过时那一页里没有 Mika。启用只是一次组件状态的改动，

@@ -49,12 +49,14 @@ import com.wangzan101.mika.ui.openInBrowser
 /** 「添加模型」里「用账号登录」那一组的三家。ChatGPT 的登录另有一套,xAI、OpenRouter 对应 [AccountProvider]。 */
 enum class SignInKind(val account: AccountProvider?, val label: String, val tag: String) {
     ChatGpt(null, "ChatGPT", "chatgpt"),
+    Codex(AccountProvider.Codex, "Codex", "codex"),
     Xai(AccountProvider.Xai, "xAI / Grok", "xai"),
     OpenRouter(AccountProvider.OpenRouter, "OpenRouter", "openrouter");
 
     /** 「改用 API Key」时选的预设;ChatGPT 没有这一项。 */
     val keyPreset: String? get() = when (this) {
         ChatGpt -> null
+        Codex -> "OpenAI"
         Xai -> "xAI"
         OpenRouter -> "OpenRouter"
     }
@@ -72,10 +74,17 @@ internal fun ModelSetupUi.signInState(kind: SignInKind): Triple<String?, Boolean
         (chatGptSignIn as? ListState.Failed)?.message,
     )
     else -> {
-        val signedIn = if (kind == SignInKind.Xai) xaiAccount?.signedIn == true else openRouterAccount?.signedIn == true
+        val signedIn = when (kind) {
+            SignInKind.Xai -> xaiAccount?.signedIn == true
+            SignInKind.Codex -> codexAccount?.signedIn == true
+            else -> openRouterAccount?.signedIn == true
+        }
         val id = providers.firstOrNull {
-            if (kind == SignInKind.Xai) it.kind == ProviderConfig.Kind.Xai
-            else it.signIn == ProviderStore.OPENROUTER_SIGN_IN
+            when (kind) {
+                SignInKind.Xai -> it.kind == ProviderConfig.Kind.Xai
+                SignInKind.Codex -> it.kind == ProviderConfig.Kind.Codex
+                else -> it.signIn == ProviderStore.OPENROUTER_SIGN_IN
+            }
         }?.id
         val mine = accountSignIn.provider == kind.account
         Triple(id?.takeIf { signedIn }, mine && accountSignIn.running, accountSignIn.failure?.takeIf { mine })
@@ -133,7 +142,7 @@ class SignInSheetActions(
 )
 
 /**
- * 一家账号登录的面板。先说明会发生什么(和风险),点「继续登录」才开始;登录中:xAI 显示短码(复制并重新打开确认页)、
+ * 一家账号登录的面板。先说明会发生什么(和风险),点「继续登录」才开始;登录中:xAI、Codex 显示短码(复制并重新打开确认页)、
  * 别的写「在浏览器里完成」,都可以取消;失败在面板里说原因,可以再试。成功后由页面关掉面板、打开详情。
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -151,10 +160,10 @@ internal fun SignInSheet(ui: ModelSetupUi, kind: SignInKind, actions: SignInShee
 @Composable
 internal fun SignInSheetBody(ui: ModelSetupUi, kind: SignInKind, actions: SignInSheetActions) {
     val (_, running, failure) = ui.signInState(kind)
-    val code = ui.accountSignIn.userCode.takeIf { running && kind == SignInKind.Xai && it.isNotBlank() }
+    val code = ui.accountSignIn.userCode.takeIf { running && (kind == SignInKind.Xai || kind == SignInKind.Codex) && it.isNotBlank() }
     Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 20.dp).testTag("signin-sheet-${kind.tag}")) {
         when {
-            code != null -> DeviceCodeBody(ui.accountSignIn, code) { actions.cancel(kind) }
+            code != null -> DeviceCodeBody(kind, ui.accountSignIn, code) { actions.cancel(kind) }
             // 同一时刻只有一次登录:别家正在登录时这里不能开始
             else -> IntroBody(kind, running, failure, busy = !running && (ui.chatGptSignIn == ListState.Running || ui.accountSignIn.running), actions)
         }
@@ -194,14 +203,14 @@ private fun IntroBody(kind: SignInKind, running: Boolean, failure: String?, busy
     }
 }
 
-/** xAI 设备码:和浏览器确认页上一样的短码、有效期;复制并重新打开确认页;等待中可以取消。 */
+/** 设备码(xAI 或 Codex):和浏览器确认页上一样的短码、有效期;复制并重新打开确认页;等待中可以取消。文字按家取。 */
 @Composable
-private fun DeviceCodeBody(s: AccountSignInUi, code: String, cancel: () -> Unit) {
+private fun DeviceCodeBody(kind: SignInKind, s: AccountSignInUi, code: String, cancel: () -> Unit) {
     val c = MikaTheme.colors
     val context = LocalContext.current
-    Text(ModelsCopy.XAI_CODE_TITLE, Modifier.fillMaxWidth(), style = MikaType.Title, color = c.ink, textAlign = TextAlign.Center)
+    Text(ModelsCopy.codeTitle(kind), Modifier.fillMaxWidth(), style = MikaType.Title, color = c.ink, textAlign = TextAlign.Center)
     Text(
-        ModelsCopy.XAI_CODE_BODY, Modifier.fillMaxWidth().padding(top = 10.dp),
+        ModelsCopy.codeBody(kind), Modifier.fillMaxWidth().padding(top = 10.dp),
         style = MikaType.Caption, color = c.ink2, textAlign = TextAlign.Center,
     )
     Text(
@@ -211,14 +220,14 @@ private fun DeviceCodeBody(s: AccountSignInUi, code: String, cancel: () -> Unit)
     )
     if (s.expiresAtMs > 0) {
         val minutes = ((s.expiresAtMs - System.currentTimeMillis()) / 60_000).coerceAtLeast(1)
-        Text(ModelsCopy.codeValid(minutes.toInt()), Modifier.fillMaxWidth().padding(top = 4.dp), style = MikaType.Hint, color = c.ink3, textAlign = TextAlign.Center)
+        Text(ModelsCopy.codeValid(kind, minutes.toInt()), Modifier.fillMaxWidth().padding(top = 4.dp), style = MikaType.Hint, color = c.ink3, textAlign = TextAlign.Center)
     }
     MikaButton(
-        ModelsCopy.XAI_CODE_COPY_REOPEN, { copyAndReopen(context, code, s.openUrl) },
+        ModelsCopy.codeCopyReopen(kind), { copyAndReopen(context, code, s.openUrl) },
         Modifier.fillMaxWidth().padding(top = 16.dp).testTag("signin-copy-reopen"), kind = ButtonKind.Tonal,
     )
     Text(
-        ModelsCopy.XAI_CODE_WAITING, Modifier.fillMaxWidth().padding(top = 14.dp),
+        ModelsCopy.codeWaiting(kind), Modifier.fillMaxWidth().padding(top = 14.dp),
         style = MikaType.Caption, color = c.ink2, textAlign = TextAlign.Center,
     )
     MikaButton(

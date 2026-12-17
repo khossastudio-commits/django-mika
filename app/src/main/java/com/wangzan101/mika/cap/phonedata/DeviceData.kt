@@ -65,8 +65,13 @@ internal class DeviceData(private val context: Context, private val shell: Shell
         args.s("query")?.let { sel += "${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?"; vals += "%$it%" }
         parseTime(args.s("from"))?.let { sel += "${MediaStore.MediaColumns.DATE_MODIFIED} >= ?"; vals += (it / 1000).toString() }
         parseTimeEnd(args.s("to"))?.let { sel += "${MediaStore.MediaColumns.DATE_MODIFIED} <= ?"; vals += (it / 1000).toString() }
-        val cols = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.MIME_TYPE,
+        // RELATIVE_PATH só existe na API 29+; pedi-la na API 26-28 faz a query falhar
+        // ("no such column"). Nesse caso a pasta deriva do DATA (caminho absoluto).
+        val hasRelativePath = Build.VERSION.SDK_INT >= 29
+        val cols = if (hasRelativePath) arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.MIME_TYPE,
             MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.DATE_MODIFIED, MediaStore.MediaColumns.RELATIVE_PATH, MediaStore.MediaColumns.DATA)
+        else arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.MIME_TYPE,
+            MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.DATE_MODIFIED, MediaStore.MediaColumns.DATA)
         val items = mutableListOf<JsonObject>()
         resolver.query(uri, cols, sel.joinToString(" AND ").ifEmpty { null }, vals.toTypedArray().ifEmpty { null },
             "${MediaStore.MediaColumns.DATE_MODIFIED} DESC")?.use { c ->
@@ -74,7 +79,9 @@ internal class DeviceData(private val context: Context, private val shell: Shell
                 val id = c.getLong(0)
                 put("id", id.toString()); put("name", c.getString(1)); put("mime", c.getString(2)); put("bytes", c.getLong(3))
                 put("modified", iso(c.getLong(4) * 1000))
-                put("folder", c.getString(5)); c.getString(6)?.let { put("path", it) }
+                val path = c.getString(if (hasRelativePath) 6 else 5)
+                put("folder", if (hasRelativePath) c.getString(5) else path?.substringBeforeLast('/', ""))
+                path?.let { put("path", it) }
                 put("uri", ContentUris.withAppendedId(uri, id).toString())
             }
         }
@@ -138,10 +145,30 @@ internal class DeviceData(private val context: Context, private val shell: Shell
 
     // ---- 位置 ----
 
+    /**
+     * Localização do sistema ligada? [LocationManager.isLocationEnabled] só existe na
+     * API 28+ — chamá-la na API 26/27 crashava o app inteiro (NoSuchMethodError,
+     * Honor Android 8, 2026-12-17). Antes da 28 lê-se o LOCATION_MODE do
+     * Settings.Secure (0 = desligado) e, em último caso, os providers.
+     */
+    private fun isLocationEnabled(lm: LocationManager): Boolean = runCatching {
+        when {
+            Build.VERSION.SDK_INT >= 28 -> lm.isLocationEnabled
+            else -> {
+                @Suppress("DEPRECATION")
+                val mode = Settings.Secure.getInt(resolver, Settings.Secure.LOCATION_MODE, Settings.Secure.LOCATION_MODE_OFF)
+                if (mode != Settings.Secure.LOCATION_MODE_OFF) true
+                else lm.isProviderEnabled(LocationManager.GPS_PROVIDER) ||
+                    lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+            }
+        }
+    }.getOrDefault(false)
+
     @SuppressLint("MissingPermission")
     suspend fun location(): JsonObject {
         val lm = context.getSystemService(LocationManager::class.java)
-        if (!lm.isLocationEnabled) return failResult("location_off", "Location is turned off; phone_data_write kind=toggle target=location op=on turns it on.")
+            ?: return failResult("location_unavailable", "Location service is unavailable on this device.")
+        if (!isLocationEnabled(lm)) return failResult("location_off", "Location is turned off; phone_data_write kind=toggle target=location op=on turns it on.")
         val providers = listOf("fused", LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).filter { it in lm.allProviders && lm.isProviderEnabled(it) }
         var loc: Location? = null
         if (Build.VERSION.SDK_INT >= 30) for (p in providers) {
@@ -271,7 +298,7 @@ internal class DeviceData(private val context: Context, private val shell: Shell
             "bluetooth" -> Settings.Global.getInt(resolver, "bluetooth_on", 0) != 0
             "mobile_data" -> Settings.Global.getInt(resolver, "mobile_data", 0) != 0
             "airplane" -> Settings.Global.getInt(resolver, Settings.Global.AIRPLANE_MODE_ON, 0) != 0
-            "location" -> context.getSystemService(LocationManager::class.java).isLocationEnabled
+            "location" -> context.getSystemService(LocationManager::class.java)?.let { isLocationEnabled(it) }
             "nfc" -> NfcAdapter.getDefaultAdapter(context)?.isEnabled
             "dnd" -> context.getSystemService(NotificationManager::class.java).currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
             "auto_rotate" -> Settings.System.getInt(resolver, Settings.System.ACCELEROMETER_ROTATION, 0) == 1

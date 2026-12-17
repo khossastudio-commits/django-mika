@@ -1,0 +1,33 @@
+# Unidade systemd de exemplo — copiar para /etc/systemd/system/
+# e activar:  sudo systemctl daemon-reload && sudo systemctl enable --now mika-vps-bridge
+[Unit]
+Description=Mika VPS Bridge (ponte telemóvel <-> computadores)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Utilizador sem privilégios, criado só para isto:
+#   sudo useradd --system --home /opt/mika-vps-bridge --shell /usr/sbin/nologin mika-bridge
+User=mika-bridge
+Group=mika-bridge
+WorkingDirectory=/opt/mika-vps-bridge
+# O token vive num ficheiro fora do código, legível só pelo dono:
+#   sudo install -m 600 -o mika-bridge /dev/null /etc/mika-vps-bridge/token
+#   (escrever lá dentro o token gerado)
+Environment=VPS_BRIDGE_TOKEN_FILE=/etc/mika-vps-bridge/token
+Environment=VPS_BRIDGE_HOST=127.0.0.1
+Environment=VPS_BRIDGE_PORT=8787
+Environment=VPS_BRIDGE_DB=/opt/mika-vps-bridge/vps-bridge.db
+ExecStart=/usr/bin/python3 /opt/mika-vps-bridge/server.py
+Restart=on-failure
+RestartSec=3
+
+# Endurecimento básico
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/mika-vps-bridge
+
+[Install]
+WantedBy=multi-user.target

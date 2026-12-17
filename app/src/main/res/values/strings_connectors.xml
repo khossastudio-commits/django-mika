@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_hub_tab_connectors">Connectors</string>
+    <string name="connectors_note">Connected accounts (Gmail, Drive, Calendar, Facebook) and MCP servers. Reading is free; sending, publishing, sharing or deleting always asks for your confirmation first. Tokens stay encrypted on this phone.</string>
+    <string name="connectors_google_title">Google — Gmail, Drive, Calendar</string>
+    <string name="connectors_not_connected">Not connected</string>
+    <string name="connectors_google_connected">Google account connected</string>
+    <string name="connectors_google_hint">One Google sign-in serves Gmail, Drive and Calendar.</string>
+    <string name="connectors_google_client_id">Google client ID (yours)</string>
+    <string name="connectors_google_client_id_hint">Create it in your Google Cloud (Desktop app type) — see CONECTORES-MCP.md. No secret is stored in the app.</string>
+    <string name="connectors_connect_google">Connect Google account</string>
+    <string name="connectors_reconnect">Reconnect Google account</string>
+    <string name="connectors_disconnect">Disconnect</string>
+    <string name="connectors_disconnect_google_body">Remove the Google tokens from this phone? Gmail, Drive and Calendar stop working until you reconnect.</string>
+    <string name="connectors_scopes">Granted scopes:</string>
+    <string name="connectors_facebook_title">Facebook</string>
+    <string name="connectors_facebook_hint">Graph API token from your own Meta app. Publishing needs Meta-approved permissions (app review).</string>
+    <string name="connectors_facebook_token">Facebook access token</string>
+    <string name="connectors_connect_facebook">Validate and save token</string>
+    <string name="connectors_disconnect_facebook_body">Remove the Facebook token from this phone?</string>
+    <string name="connectors_enabled_title">Enabled connectors</string>
+    <string name="connectors_calendar">Google Calendar</string>
+    <string name="connectors_mcp_title">MCP servers</string>
+    <string name="connectors_mcp_empty">No MCP server registered yet. Add one in the MCP settings — remote (HTTP/SSE) or local (stdio).</string>
+    <string name="connectors_mcp_hint">MCP tools run through their own tools; write tools ask for confirmation by their annotations.</string>
+    <string name="connectors_audit_title">Recent connector activity</string>
+</resources>

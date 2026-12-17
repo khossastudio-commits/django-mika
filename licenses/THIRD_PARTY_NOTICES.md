@@ -525,12 +525,6 @@ FunASR 模型开源协议
 - License: Apache-2.0;Copyright 2025 DataoceanAI
 - Usage: 不随 APK 发布;用户下载 `dolphin-base-ctc-int8` 语音包后,模型文件和许可证全文一起存到手机上,用于本机离线识别。
 
-## Dolphin Small(离线识别语音包)
-
-- Project: https://github.com/DataoceanAI/Dolphin(DataoceanAI);CTC 分支与 ONNX 转换:k2-fsa/sherpa-onnx
-- License: Apache-2.0;Copyright 2025 DataoceanAI
-- Usage: 不随 APK 发布;用户下载 `dolphin-small-ctc-int8` 语音包后,模型文件和许可证全文一起存到手机上,用于本机离线识别。
-
 ## Whisper(离线识别语音包)
 
 - Project: https://github.com/openai/whisper;ONNX 转换:k2-fsa/sherpa-onnx
@@ -639,14 +633,11 @@ IN THE SOFTWARE.
 - Usage: 以库的形式依赖,未修改其代码;侧栏底部搜索框和新对话的玻璃效果(模糊后面滚过的对话列表)
   (`app/src/main/java/com/wangzan101/mika/chat/ui/DrawerGlass.kt`)。
 
-## Tesseract4Android
+## JSch (mwiede fork)
 
-- Project: https://github.com/adaptech-cz/Tesseract4Android
-- Artifact: `tesseract4android-4.9.0.aar`(JitPack,未修改;放在 `app/libs/`,SHA-256 见 `app/libs/README.md`)
-- License: Apache-2.0;内含 Tesseract OCR(Apache-2.0)、Leptonica(BSD-2-Clause)、libpng(libpng license)、libjpeg(IJG license)
-
-## tessdata_fast (uig)
-
-- Project: https://github.com/tesseract-ocr/tessdata_fast
-- Artifact: `uig.traineddata`(未修改;放在 `app/src/main/assets/tessdata/`)
-- License: Apache-2.0
+- Project: https://github.com/mwiede/jsch
+- Artifact: `com.github.mwiede:jsch:2.28.9`
+- License: BSD-3-Clause (Revised BSD); bundled JZlib code BSD-3-Clause, jBCrypt code ISC
+- Usage: Library dependency, unmodified, as the SSH client for the user's own
+  registered remote computers (`app/src/main/java/com/wangzan101/mika/remote/JschRemoteShell.kt`).
+  Algorithms are restricted in Mika's adapter to strong, Android 8-compatible sets.

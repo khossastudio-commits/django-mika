@@ -30,6 +30,9 @@ data class ApkDownloadState(
  * 文件放在本应用的外部专属目录(别的 App 读写不到),同一时间只留一个;换版本、删除、装好后都清掉。
  * 自动下载和经代理的手动下载由 Mika 在进程里执行,以便绑定 Wi-Fi 或使用应用代理([ProxiedApkDownload])。
  */
+private fun versionCodeOf(info: android.content.pm.PackageInfo): Long =
+    if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else @Suppress("DEPRECATION") info.versionCode.toLong()
+
 class ApkUpdater(
     private val context: Context,
     private val net: NetProxy = NetProxy.shared,
@@ -97,7 +100,7 @@ class ApkUpdater(
         }
         val url = official
         val request = DownloadManager.Request(Uri.parse(url))
-            .setTitle("Mika ${release.version}")
+            .setTitle("Django Mika ${release.version}")
             .setMimeType("application/vnd.android.package-archive")
             // 只在下载中显示通知:完成后的通知一点就会绕过下面的校验直接打开安装包,所以不留。
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
@@ -125,7 +128,7 @@ class ApkUpdater(
         val target = file ?: return
         if (recorded().phase != DownloadPhase.Ready) return
         val archive = archiveInfo(target, 0)
-        if (archive != null && archive.longVersionCode > installedInfo(0).longVersionCode) return
+        if (archive != null && versionCodeOf(archive) > versionCodeOf(installedInfo(0))) return
         cancel()
     }
 
@@ -154,7 +157,7 @@ class ApkUpdater(
         ApkIntegrity.verify(target, release.apkSize, release.apkDigest)
         val archive = archiveInfo(target, SIGNING_FLAGS) ?: throw ApkRejected(ApkRejected.Reason.Corrupt)
         val installed = installedInfo(SIGNING_FLAGS)
-        if (archive.packageName != context.packageName || archive.longVersionCode <= installed.longVersionCode) {
+        if (archive.packageName != context.packageName || versionCodeOf(archive) <= versionCodeOf(installed)) {
             throw ApkRejected(ApkRejected.Reason.NotNewer)
         }
         ApkIntegrity.requireReleaseVersion(archive.versionName, release.version)
@@ -168,13 +171,20 @@ class ApkUpdater(
     @Suppress("DEPRECATION")
     private fun installedInfo(flags: Int): PackageInfo = context.packageManager.getPackageInfo(context.packageName, flags)
 
-    /** 当前签名证书;个别系统读安装包时不给 signingInfo,退回旧字段 signatures。 */
+    /**
+     * 当前签名证书。PackageInfo.signingInfo/SigningInfo são API 28+ — tocá-los
+     * na API 26-27 é NoSuchFieldError/NoClassDefFoundError (crash ao verificar
+     * update). Antes da 28 usa-se só o campo clássico signatures
+     * (GET_SIGNATURES já vai nas flags).
+     */
     @Suppress("DEPRECATION")
     private fun PackageInfo.signers(): Set<String> =
-        (signingInfo?.apkContentsSigners ?: signatures).orEmpty().map { ApkIntegrity.sha256(it.toByteArray()) }.toSet()
+        (if (android.os.Build.VERSION.SDK_INT >= 28) signingInfo?.apkContentsSigners ?: signatures
+        else signatures).orEmpty().map { ApkIntegrity.sha256(it.toByteArray()) }.toSet()
 
-    /** 轮换过签名的包带着历史证书;多个签名者时没有历史。 */
+    /** 轮换过签名的包带着历史证书;多个签名者时没有历史。API 28+ apenas. */
     private fun PackageInfo.signerHistory(): Set<String> {
+        if (android.os.Build.VERSION.SDK_INT < 28) return emptySet()
         val info = signingInfo ?: return emptySet()
         if (info.hasMultipleSigners()) return emptySet()
         return info.signingCertificateHistory.orEmpty().map { ApkIntegrity.sha256(it.toByteArray()) }.toSet()

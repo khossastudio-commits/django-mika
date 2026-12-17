@@ -102,7 +102,9 @@ internal class AndroidVoiceBriefingAudio(context: Context) : VoiceBriefingAudio 
                     checkGate(mayUseAudio)
                     val count = synchronized(lock) {
                         checkGate(mayUseAudio)
-                        if (recorder!!.activeRecordingConfiguration?.isClientSilenced == true) {
+                        // activeRecordingConfiguration é API 29+; na API 26-28 não se sabe, segue
+                        if (android.os.Build.VERSION.SDK_INT >= 29 &&
+                            recorder!!.activeRecordingConfiguration?.isClientSilenced == true) {
                             throw VoiceBriefingFailure(CallMsg.BRIEF_MIC_SILENCED())
                         }
                         recorder!!.read(frame, filled, frame.size - filled, AudioRecord.READ_NON_BLOCKING)

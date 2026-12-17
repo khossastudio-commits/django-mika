@@ -48,7 +48,11 @@ internal class ShellClipboard(private val context: Context) {
     fun hasPrimaryClip(): Boolean = hasClip.let { if (it == null) manager.hasPrimaryClip() else call(it) as Boolean }
     // 写入仍走框架原来的 ClipData 准备和清空流程,只替换有额外 Settings 查询的读取路径。
     fun setPrimaryClip(clip: ClipData) = manager.setPrimaryClip(clip)
-    fun clearPrimaryClip() = manager.clearPrimaryClip()
+    // ClipboardManager.clearPrimaryClip é API 28+; antes limpa-se com clip vazio
+    fun clearPrimaryClip() {
+        if (android.os.Build.VERSION.SDK_INT >= 28) manager.clearPrimaryClip()
+        else manager.setPrimaryClip(ClipData.newPlainText("", ""))
+    }
 
     /** 按能力找接口:先认原版签名,再认已知的扩展签名;都不是就返回 null,由调用方退回 ClipboardManager。 */
     private fun method(name: String): Method? {

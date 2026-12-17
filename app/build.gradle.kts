@@ -17,10 +17,10 @@ android {
 
     defaultConfig {
         applicationId = "com.wangzan101.mika"
-        minSdk = 29
+        minSdk = 26
         targetSdk = 35
-        versionCode = 68
-        versionName = "0.1.67"
+        versionCode = 75
+        versionName = "2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GIT_HASH", "\"$gitHash\"")
         // 关于页版本号后的 Beta 标记;出正式版时改成 false
@@ -30,16 +30,16 @@ android {
 
     // 沙箱程序只有 arm64 版本(jniLibs/arm64-v8a);APK 不限 ABI,别的设备照常安装、显示「此设备不支持沙箱」。
     // 沙箱程序要从 nativeLibraryDir 直接执行,安装时必须解到磁盘
+    // Decisão do Sr. Denzel (2026-12-16): só arm64-v8a para poupar espaço.
+    ndk {
+        abiFilters += "arm64-v8a"
+    }
     packaging {
         jniLibs {
             useLegacyPackaging = true
             // 离线识别(sherpa-onnx AAR)只用 arm64-v8a;AAR 里另外几种架构的库不打进 APK,别的设备显示「此设备不支持离线识别」。
             // 按文件名前缀排除(以后版本多出的 sherpa/onnxruntime 库也排除);不整目录排除,ML Kit 等别的库这些架构照常带
             excludes += listOf("armeabi-v7a", "x86", "x86_64").flatMap { abi -> listOf("lib/$abi/libsherpa-onnx*.so", "lib/$abi/libonnxruntime*.so") }
-            // Tesseract4Android (Arabic-script screen reading) likewise ships arm64-v8a only
-            excludes += listOf("armeabi-v7a", "x86", "x86_64").flatMap { abi ->
-                listOf("libtesseract.so", "libleptonica.so", "libpngx.so", "libjpeg.so").map { "lib/$abi/$it" }
-            }
         }
     }
 
@@ -60,8 +60,6 @@ android {
     // 写了这一项就不再套 aapt 的缺省规则,前面几条照抄缺省(隐藏文件、版本库目录、备份文件)
     androidResources {
         noCompress += "xz"
-        // Tesseract assets.openFd() requires an uncompressed entry; traineddata is already compressed
-        noCompress += "traineddata"
         ignoreAssetsPatterns += listOf(
             "!.svn", "!.git", "!.ds_store", "!*.scc", ".*", "<dir>_*", "!CVS", "!thumbs.db", "!picasa.ini", "!*~",
             "!test.html",
@@ -71,6 +69,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // Mika Legacy (Android 8/API 26): APIs Java modernas via desugaring.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     // 评测任务集(仓库根目录 eval/tasks)打进测试包的 assets,真机评测跑器从那里读题
@@ -142,6 +142,7 @@ val tailscaleBinary = tasks.register<Exec>("tailscaleBinary") {
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }.configureEach { dependsOn(tailscaleBinary) }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(project(":core"))
     implementation(libs.protobuf.lite)
     implementation(platform(libs.compose.bom))
@@ -165,10 +166,11 @@ dependencies {
     implementation(libs.zxing.core)
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
+    // SSH para dispositivos remotos (mwiede/jsch, Java 8, sem dependências transitivas;
+    // algoritmos restringidos no adaptador para Android 8). Ver SSH-REMOTO.md.
+    implementation(libs.jsch)
     // 离线语音识别:sherpa-onnx 2.0.3(静态链接 onnxruntime),不在 Maven 上,放在 app/libs,校验值见 app/libs/README.md
     implementation(files("libs/sherpa-onnx-2.0.3-static.aar"))
-    // 认屏上的阿拉伯字母维吾尔文(ML Kit 自带模型不认):Tesseract4Android 4.9.0,只在 JitPack 上,放在 app/libs
-    implementation(files("libs/tesseract4android-4.9.0.aar"))
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

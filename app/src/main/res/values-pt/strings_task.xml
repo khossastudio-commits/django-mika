@@ -60,7 +60,7 @@
     </plurals>
     <string name="task_interrupted">A tarefa foi interrompida. Você pode iniciá-la de novo</string>
     <string name="task_takeover_queued">Termine primeiro o que a outra tarefa pediu para você assumir, depois esta</string>
-    <string name="task_too_old">O controle de apps do celular exige Android 12 ou superior. Conversa, web e tarefas no sandbox continuam disponíveis.</string>
+    <string name="task_too_old">O controlo Legacy no Android 8–11 funciona na sua tela real: apps abrem por intent, e ler/operar precisa do serviço de acessibilidade ligado. Não existe Depuração sem fio no Android 8.</string>
     <string name="task_shell_died">O assistente de controle do celular desconectou e a tela virtual fechou. Tente de novo quando ele reconectar.</string>
     <string name="task_running">Em execução</string>
     <string name="chip_thinking">Pensando</string>

@@ -10,8 +10,10 @@ import kotlin.math.max
  * [withUnigrams] 另外给出每个汉字的单字(查询用,让「辣」这类单字检索词能对上)。
  */
 object Tokenize {
-    // 汉字由上面的 han 分支处理;这里排除 Han,免得「用DiDi打车」这种混排被整段当成一个词
-    private val WORD = Regex("[\\p{L}\\p{M}\\p{N}&&[^\\p{IsHan}]]+")
+    // 汉字由上面的 han 分支处理;这里排除 Han,免得「用DiDi打车」这种混排被整段当成一个词。
+    // Sem intersecção de classes (&&) nem \p{IsHan}: o ICU do Android 8 rejeita os dois.
+    // O lookahead negativo por carácter mantém a semântica: letras/marcas/números, nunca Han.
+    private val WORD = safeRegex("(?:(?![${HAN_RANGES}])[\\p{L}\\p{M}\\p{N}])+", "[A-Za-z0-9]+")
 
     fun terms(text: String, withUnigrams: Boolean = false): List<String> {
         val out = mutableListOf<String>()
@@ -121,7 +123,7 @@ class MemoryIndex(private val items: List<MemoryItem>) {
         const val KEYWORD_TF = 2
         const val MIN_CORPUS = 50
         // 查询按空白分词:中文输入法的全角空格和粘贴来的 NBSP 也算分隔
-        val SPACE = Regex("[\\s\\u3000\\u00A0]+")
+        val SPACE = safeRegex("[\\s\\u3000\\u00A0]+", "\\s+")
         // 只作用于查询词:口头的虚词两字组合,几乎每句话都有,不能单凭它们算相关
         val STOP_TERMS = setOf(
             "帮我", "给我", "一下", "我的", "不要", "这个", "那个", "可以", "一个", "用户",

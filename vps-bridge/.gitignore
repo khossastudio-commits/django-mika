@@ -1,0 +1,7 @@
+# Nunca versionar a base de dados nem qualquer token local.
+*.db
+*.db-journal
+token
+.env
+__pycache__/
+.mika-smarthome-ledger.json

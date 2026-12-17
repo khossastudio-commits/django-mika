@@ -54,8 +54,6 @@ import com.wangzan101.mika.about.DiagnosticsCollector
 import com.wangzan101.mika.about.MikaLinks
 import com.wangzan101.mika.about.QrImage
 import com.wangzan101.mika.about.ReleaseInfo
-import com.wangzan101.mika.about.StarPromptPolicy
-import com.wangzan101.mika.about.StarPromptState
 import com.wangzan101.mika.browser.UserBrowser
 import com.wangzan101.mika.calls.CallStandbyRecoveryJob
 import com.wangzan101.mika.calls.activeVoiceProfile
@@ -101,7 +99,6 @@ import kotlinx.coroutines.withContext
 import com.wangzan101.mika.about.ui.AboutCopy
 import com.wangzan101.mika.about.ui.AboutScreen
 import com.wangzan101.mika.about.ui.LicensesScreen
-import com.wangzan101.mika.about.ui.StarPromptDialog
 import com.wangzan101.mika.about.ui.UpdateMirrorsScreen
 import com.wangzan101.mika.about.ui.UpdateReadyCapsule
 import com.wangzan101.mika.about.ui.UpdateSheet
@@ -125,6 +122,7 @@ import com.wangzan101.mika.memory.ui.MemoryDataScreen
 import com.wangzan101.mika.memory.ui.rememberMemoryViewModel
 import com.wangzan101.mika.memory.ui.MemoryPart
 import com.wangzan101.mika.settings.ui.Fix
+import com.wangzan101.mika.settings.ui.LanguagePromptDialog
 import com.wangzan101.mika.settings.ui.PersonaScreen
 import com.wangzan101.mika.settings.ui.PhoneSetupScreen
 import com.wangzan101.mika.settings.ui.SettingsPage
@@ -181,8 +179,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         if (savedInstanceState == null) {
             (application as MikaApp).chat.cancelPendingSharedDraft()
         }
@@ -200,8 +198,23 @@ class MainActivity : ComponentActivity() {
             receiveShare(intent, inCurrentConversation = shareInCurrent)
         }
         if (!shareHandled) takeDraftText(intent)
-        monitor = SystemStatusMonitor(this, PhoneServices.of(this).shellControl)
-        val store = ProviderStore.get(this)
+        // v70: inicializações síncronas antes da primeira tela protegidas — uma falha de
+        // Keystore/config no Android 8 mostra erro em vez de fechar em branco.
+        monitor = runCatching { SystemStatusMonitor(this, PhoneServices.of(this).shellControl) }
+            .onFailure { MikaLog.w("MainActivity", "status monitor init failed, retrying", it) }
+            .getOrElse { SystemStatusMonitor(this, PhoneServices.of(this).shellControl) }
+        val store = runCatching { ProviderStore.get(this) }
+            .onFailure { MikaLog.w("MainActivity", "provider store init failed", it) }
+            .getOrNull()
+        if (store == null) {
+            setContent {
+                androidx.compose.material3.Text(
+                    "O Django Mika não conseguiu carregar as configurações.\n" +
+                        "Envie o ficheiro Android/data/$packageName/files/crash-ultimo.txt, se existir.",
+                )
+            }
+            return
+        }
         setContent {
             // 外观按设置来,改了当场换;系统栏图标的深浅跟着界面
             val dark = appearanceDark()
@@ -491,27 +504,6 @@ internal fun openInSystemBrowser(context: Context, url: String) {
     }
 }
 
-/** GitHub 安卓 App 的包名。 */
-private const val GITHUB_APP_PACKAGE = "com.github.android"
-
-/** 打开 GitHub 链接:装了 GitHub App 就跳 App(点 Star 更顺手),没装或打不开才退回内置浏览器。 */
-internal fun openGitHub(context: Context, url: String) {
-    if (context.packageManager.getLaunchIntentForPackage(GITHUB_APP_PACKAGE) != null) {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-            setPackage(GITHUB_APP_PACKAGE)
-            addCategory(Intent.CATEGORY_BROWSABLE)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        try {
-            context.startActivity(intent)
-            return
-        } catch (_: ActivityNotFoundException) {
-            // 装了但这一版认不了这个链接,退回内置浏览器
-        }
-    }
-    openInBrowser(context, url)
-}
-
 /** 依次试 [candidates],第一个 [start] 成功的就停;都不行返回 false。系统设置页各家不一定都有,靠这个退回通用页。 */
 internal fun <T> firstThatStarts(candidates: List<T>, start: (T) -> Boolean): Boolean = candidates.any(start)
 
@@ -554,24 +546,6 @@ private fun MikaRoot(
     var setupRepair by rememberSaveable { mutableStateOf(false) }
     // 首次上手正在走哪一步;为空时不在上手流程里。配置模型页从哪儿来就回哪儿去
     var onboarding by rememberSaveable { mutableStateOf<OnboardingStep?>(null) }
-    // 升级后第一次打开弹「求 Star」;点过 Star 或看过了就不再弹
-    var starPrompt by remember { mutableStateOf(false) }
-    // 点「去 GitHub」后先收起弹窗,等用户回到对话页再弹最后一次
-    var starAwaitingReturn by remember { mutableStateOf(false) }
-    // 走内置浏览器:从浏览器返回对话页(导航变回 Chat)就重弹一次
-    LaunchedEffect(nav.current) {
-        if (starAwaitingReturn && nav.current == Route.Chat) {
-            starPrompt = true
-            starAwaitingReturn = false
-        }
-    }
-    // 跳外部 GitHub App:切回 Mika、且已在对话页就重弹一次
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        if (starAwaitingReturn && nav.current == Route.Chat) {
-            starPrompt = true
-            starAwaitingReturn = false
-        }
-    }
     // 别处要直接打开的设置子页(手机操作、侧栏的常用任务);设置页接手后清空
     var settingsOpen by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
     // 打开时要亮出的那一行(SettingsFocusKey);随 settingsOpen 一起交给设置页
@@ -674,18 +648,6 @@ private fun MikaRoot(
         if (requestedCallStandby) {
             focusedCallHistoryId = null
             nav.bringToTop(Route.Calls)
-        }
-    }
-    // 求 Star:升级(版本号变大)才弹;第一次全新安装不弹,只记下当前版本
-    LaunchedEffect(Unit) {
-        val state = StarPromptState(context)
-        val current = BuildConfig.VERSION_CODE
-        val existing = store.roles.value.hasMain
-        if (StarPromptPolicy.shouldShow(state.starred(), state.lastVersion(), current, existing)) {
-            state.markShown(current)
-            starPrompt = true
-        } else if (!state.starred() && state.lastVersion() == 0) {
-            state.markShown(current)
         }
     }
     LaunchedEffect(sharedDraft) {
@@ -965,7 +927,6 @@ private fun MikaRoot(
             mirrorCount = mirrors.size,
             onOpenMirrors = { nav.push(Route.UpdateMirrors) },
             onOpenUrl = { openInBrowser(context, it) },
-            onOpenRepo = { openGitHub(context, MikaLinks.REPO) },
             onSaveQr = { QrImage.saveToPictures(context) },
             onOpenLicense = { nav.push(Route.License) },
             onBack = back,
@@ -1112,21 +1073,28 @@ private fun MikaRoot(
         nav.push(if (gate == com.wangzan101.mika.voicecall.ui.VoiceCallGateStage.NeedListenSpeak) Route.CallMode else Route.Calls)
     })
 
+    var showLanguagePrompt by rememberSaveable { mutableStateOf(!AppLanguage.hasPrompted(context)) }
+    if (showLanguagePrompt && onboarding == null) {
+        LanguagePromptDialog(
+            initial = AppLanguage.current(context),
+            onConfirm = { lang ->
+                showLanguagePrompt = false
+                AppLanguage.markPrompted(context)
+                AppLanguage.set(context, lang)
+            },
+            onDismiss = {
+                showLanguagePrompt = false
+                AppLanguage.markPrompted(context)
+            },
+        )
+    }
+
     // 备份恢复好了:进程里还是导入前那份服务商、对话和项目,盘上已经是恢复回来的数据。
     // 盖在最上面、只留「关闭 Mika」:不点它就够不着任何页面,再写的东西也就不会落在刚恢复的文件上。
     val restored by BackupRestoreGate.restored.collectAsState()
     restored?.let { manifest ->
         BackupRestoredDialog(manifest, onCloseApp = { com.wangzan101.mika.MikaRestart.closeForRestore(context) })
     }
-    if (starPrompt) StarPromptDialog(
-        onGoGitHub = {
-            starPrompt = false
-            starAwaitingReturn = true
-            openGitHub(context, MikaLinks.REPO)
-        },
-        onStarred = { StarPromptState(context).markStarred(); starPrompt = false },
-        onDismiss = { starPrompt = false },
-    )
 }
 
 /** 自身工具能打开的 Mika 顶层页;只给这几页,不给权限/root/开发者子页。 */

@@ -22,11 +22,12 @@ class AudioShareExporter(private val context: Context) {
         val display = if (name.substringAfterLast('.', "").isEmpty()) "$name.${extensionOf(mime)}" else name
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, display)
-            put(MediaStore.Downloads.RELATIVE_PATH, "$DIRECTORY/")
+            if (android.os.Build.VERSION.SDK_INT >= 29) put(MediaStore.Downloads.RELATIVE_PATH, "$DIRECTORY/")
             put(MediaStore.Downloads.MIME_TYPE, mime)
-            put(MediaStore.Downloads.IS_PENDING, 1)
+            if (android.os.Build.VERSION.SDK_INT >= 29) put(MediaStore.Downloads.IS_PENDING, 1)
         }
-        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+        com.wangzan101.mika.compat.LegacyCompat.legacyDownloadData(DIRECTORY, display)?.let { values.put(MediaStore.MediaColumns.DATA, it) }
+        val uri = resolver.insert(com.wangzan101.mika.compat.LegacyCompat.downloadsCollection(), values)
             ?: throw IllegalStateException("MediaStore insert failed")
         try {
             resolver.openOutputStream(uri)?.use { out ->
@@ -40,7 +41,7 @@ class AudioShareExporter(private val context: Context) {
                     }
                 }
             } ?: throw IllegalStateException("MediaStore openOutputStream failed")
-            resolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
+            if (android.os.Build.VERSION.SDK_INT >= 29) resolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null) // IS_PENDING é API 29+
         } catch (e: Throwable) {
             runCatching { resolver.delete(uri, null, null) }
             throw e
@@ -50,6 +51,7 @@ class AudioShareExporter(private val context: Context) {
 
     /** 删掉上次进程留下的、没写完的分享副本;启动时调用。 */
     fun cleanPending() {
+        if (android.os.Build.VERSION.SDK_INT < 29) return // MediaStore pendente é API 29
         val resolver = context.contentResolver
         val args = Bundle().apply {
             putString(ContentResolver.QUERY_ARG_SQL_SELECTION,

@@ -96,6 +96,8 @@
     <string name="tool_open_link">Open link</string>
     <string name="tool_spawn_agent">Start a subtask to research</string>
     <string name="tool_schedule_task">Manage scheduled tasks</string>
+    <string name="tool_followup">Manage follow-ups</string>
+    <string name="tool_remote_device">Work on my computer</string>
     <string name="tool_profile_edit">Edit “About you”</string>
     <string name="tool_do_each">Repeat for each item</string>
     <string name="tool_history_read">Look back at this conversation</string>
@@ -109,5 +111,6 @@
     <string name="tool_task_memory_search">Search past tasks</string>
     <string name="tool_task_memory_timeline">Read a past task’s steps</string>
     <string name="tool_task_memory_step">Read a step of a past task</string>
+    <string name="tool_list_directory_hints">Check device folders</string>
     <string name="tool_update_directory_description">Update folder description</string>
 </resources>

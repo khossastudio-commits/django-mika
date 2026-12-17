@@ -81,7 +81,10 @@ internal class OwnerAskNotifier(
             val action = Notification.Action.Builder(null, context.getString(R.string.calls_owner_ask_reply), reply)
                 .addRemoteInput(input)
                 .setAllowGeneratedReplies(false)
-                .setSemanticAction(Notification.Action.SEMANTIC_ACTION_REPLY)
+            // setSemanticAction é API 28+
+            if (Build.VERSION.SDK_INT >= 28) {
+                action.setSemanticAction(Notification.Action.SEMANTIC_ACTION_REPLY)
+            }
             // 锁着屏也能直接回,对方还在电话那头等
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) action.setAuthenticationRequired(false)
             // 点开:有所属会话就进会话(在那里也能回),没有就进 AI 电话页

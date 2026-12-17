@@ -96,6 +96,8 @@
     <string name="tool_open_link">打开链接</string>
     <string name="tool_spawn_agent">派子任务查资料</string>
     <string name="tool_schedule_task">管理定时任务</string>
+    <string name="tool_followup">管理跟进事项</string>
+    <string name="tool_remote_device">操作我的电脑</string>
     <string name="tool_profile_edit">修改「关于你」</string>
     <string name="tool_do_each">逐项处理</string>
     <string name="tool_history_read">回看这个对话之前的内容</string>
@@ -109,5 +111,6 @@
     <string name="tool_task_memory_search">查找以前的任务</string>
     <string name="tool_task_memory_timeline">查看以前任务的步骤</string>
     <string name="tool_task_memory_step">查看以前任务的一步</string>
+    <string name="tool_list_directory_hints">查看手机目录</string>
     <string name="tool_update_directory_description">更新目录说明</string>
 </resources>

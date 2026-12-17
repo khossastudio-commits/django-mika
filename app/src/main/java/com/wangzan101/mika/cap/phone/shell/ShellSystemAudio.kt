@@ -28,7 +28,11 @@ internal class ShellSystemAudio(private val context: Context) {
     fun open(seconds: Int): Pair<ParcelFileDescriptor, Bundle> {
         val secs = seconds.coerceIn(1, MAX_SECONDS)
         var source = "playback_capture"
-        val record = runCatching { playbackCapture() }.getOrElse { e ->
+        // AudioPlaybackCaptureConfiguration é API 29+; abaixo vai directo ao submix
+        val record = runCatching {
+            if (android.os.Build.VERSION.SDK_INT < 29) error("playback capture needs API 29")
+            playbackCapture()
+        }.getOrElse { e ->
             MikaLog.w(TAG, "playback capture unavailable, trying submix", e)
             source = "submix"
             submix()

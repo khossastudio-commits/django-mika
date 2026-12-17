@@ -44,7 +44,9 @@ object RuntimePreparer {
                 failed = false
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
+                // Throwable, não só Exception: OOM/NoClassDefFoundError a descompactar a
+                // sandbox em aparelho fraco matava o processo inteiro no arranque.
                 failed = true
                 MikaLog.w(TAG, "runtime preparation failed", e)
             }
@@ -53,7 +55,7 @@ object RuntimePreparer {
         // 前台服务让进程在准备期间不被回收,并显示中性通知;后台时系统不让启动前台服务,就只在进程里准备
         try {
             SandboxForeground.start(app)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             Log.i(TAG, "preparing without the foreground notification: $e")
         }
         return j

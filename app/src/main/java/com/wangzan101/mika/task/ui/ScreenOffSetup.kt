@@ -104,7 +104,7 @@ private fun readSystem(context: Context): SystemState {
         val activity = context.getSystemService(ActivityManager::class.java)
         val power = context.getSystemService(PowerManager::class.java)
         when {
-            activity?.isBackgroundRestricted == true -> PlanBatteryPolicy.Restricted
+            com.wangzan101.mika.compat.LegacyCompat.isBackgroundRestricted(context) -> PlanBatteryPolicy.Restricted
             power == null -> PlanBatteryPolicy.Unknown
             power.isIgnoringBatteryOptimizations(context.packageName) -> PlanBatteryPolicy.Unrestricted
             else -> PlanBatteryPolicy.Managed

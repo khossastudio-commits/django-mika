@@ -147,12 +147,19 @@ class UserUtterances {
     private companion object {
         const val MIN_QUOTE = 2
         // 句读(含日文逗号、阿拉伯文逗号和问号);英文句号只在后面是空白或结尾时算(3.5、example.com 里的点不算)
-        val CLAUSE_END = Regex("[,،、。;；!！?？؟\\n]|\\.(?=\\s|$)")
-        val QUOTED = Regex("[「『“\"]([^「」『』“”\"\n]+)[」』”\"]")
-        val DIGITS = Regex("\\d+")
-        val LATIN = Regex("[A-Za-z][A-Za-z0-9._-]{2,}")
-        val PLACE = Regex("\\p{IsHan}{2}(?:小区|大厦|广场|公寓|花园|单元|路|街|巷|弄|镇|村|号|楼|栋|室|区|县|市|省|园|苑|城|道|里|湾)")
-        val PERSON = Regex("用户的|用户|我的|我")
+        // Regex compiladas com safeRegex: se o motor do aparelho rejeitar algum padrão
+        // (ICU do Android 8), cai para o fallback simples em vez de matar a classe.
+        val CLAUSE_END = safeRegex("[,،、。;；!！?？؟\\n]|\\.(?=\\s|$)", "[,;!?\\n]")
+        val QUOTED = safeRegex("[「『“\"]([^「」『』“”\"\n]+)[」』”\"]", "\"([^\"]+)\"")
+        val DIGITS = safeRegex("\\d+", "[0-9]+")
+        val LATIN = safeRegex("[A-Za-z][A-Za-z0-9._-]{2,}", "[A-Za-z][A-Za-z0-9]{2,}")
+        // Han por intervalos explícitos: \p{IsHan} é rejeitado pelo ICU do Android 8
+        // (crash real v69 no Honor). Fallback "(?!)" desliga só este detector.
+        val PLACE = safeRegex(
+            "[$HAN_RANGES]{2}(?:小区|大厦|广场|公寓|花园|单元|路|街|巷|弄|镇|村|号|楼|栋|室|区|县|市|省|园|苑|城|道|里|湾)",
+            "(?!)"
+        )
+        val PERSON = safeRegex("用户的|用户|我的|我", "(?!)")
         // 以 [PLACE] 里单个标志字结尾、却不是地名的常用词。只收标志字明显属于这个词本身的:「大街」「家园」「大楼」「社区」
         // 这类同时也是真地名后缀的(长安大街、幸福家园)不收,宁可偶尔多拒一次。「一路」「马路」「山区」也不收:
         // 「科技一路」「二马路」「宝山区」都是真地名

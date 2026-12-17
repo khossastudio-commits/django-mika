@@ -6,6 +6,15 @@
     <string name="trigger_not_started">Scheduled task didn’t start</string>
     <string name="trigger_interrupted_body">A scheduled task was interrupted and its result can’t be confirmed. Check what actually happened first; Mika won’t repeat it automatically.</string>
     <string name="trigger_unconfirmed">Scheduled task result needs checking</string>
+    <string name="followup_notif_title">Mika follow-up</string>
+    <string name="followup_kind_awaiting_reply">Waiting for a reply</string>
+    <string name="followup_kind_deadline">Deadline</string>
+    <string name="followup_kind_verification">Check the result</string>
+    <string name="followup_resume_notif_body">Checking now: %1$s</string>
+    <string name="followup_report_body">Follow-up due (%1$s): %2$s\n\n%3$s\n\nNothing was sent, paid, deleted or called automatically. If a next step does any of that, it needs your fresh confirmation first.</string>
+    <string name="followup_default_check">Whether the pending matter has moved, been answered, or reached its deadline.</string>
+    <string name="followup_no_irreversible">none recorded</string>
+    <string name="followup_resume_goal">Follow-up check (%1$s): %2$s\nContext: %3$s\nWhat to verify: %4$s\nCheck the current real state first, then report plainly what you found, what is still pending and the next step. Do not say it is resolved unless you have seen it resolved. Hard rule: this follow-up must never repeat an irreversible action (sending, paying, deleting, calling, publishing) on its own, and an earlier approval does not count as confirmation now. If such a step is still needed (%5$s), show the user the exact details, ask for fresh confirmation and wait. If it is still waiting on someone or something, say when it should be checked again and schedule that check.</string>
     <string name="trigger_alarm_title">Scheduled tasks need the “Alarms &amp; reminders” permission</string>
     <string name="trigger_alarm_body">Without it, scheduled tasks may run late or not at all. Tap here to turn it on.</string>
     <string name="op_failed">Something went wrong</string>

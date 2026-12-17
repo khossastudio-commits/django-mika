@@ -1,8 +1,8 @@
 package com.wangzan101.mika.ui.components
 
-import android.graphics.Insets
 import android.graphics.Point
 import android.graphics.Rect
+import androidx.core.graphics.InsetsCompat
 import android.os.Build
 import android.view.WindowInsets as AndroidWindowInsets
 import android.view.WindowManager
@@ -32,28 +32,30 @@ import kotlin.math.roundToInt
 internal fun ActivitySizedDialog(
     onDismiss: () -> Unit,
     dismissOnClickOutside: Boolean = true,
-    dismissOnBackPress: Boolean = true,
     content: @Composable (Modifier) -> Unit,
 ) {
     val context = LocalContext.current
     val windowManager = context.getSystemService(WindowManager::class.java)
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    // WindowMetrics 是安卓 11 起才有的;更早的系统用真实显示尺寸,系统栏留白取自 Compose 的兼容实现。
+    // WindowMetrics é API 30+; android.graphics.Insets é API 29+ — usar InsetsCompat
+    // para o ramo Legacy (API 26-28) não rebentar com NoClassDefFoundError.
     val bounds: Rect
-    val system: Insets
+    val system: InsetsCompat
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         val metrics = windowManager.currentWindowMetrics
         bounds = metrics.bounds
-        system = metrics.windowInsets.getInsetsIgnoringVisibility(
-            AndroidWindowInsets.Type.systemBars() or AndroidWindowInsets.Type.displayCutout(),
+        system = InsetsCompat.toInsetsCompat(
+            metrics.windowInsets.getInsetsIgnoringVisibility(
+                AndroidWindowInsets.Type.systemBars() or AndroidWindowInsets.Type.displayCutout(),
+            ),
         )
     } else {
         @Suppress("DEPRECATION")
         val size = Point().also { windowManager.defaultDisplay.getRealSize(it) }
         bounds = Rect(0, 0, size.x, size.y)
         val bars = WindowInsets.systemBars
-        system = Insets.of(
+        system = InsetsCompat.of(
             bars.getLeft(density, layoutDirection),
             bars.getTop(density),
             bars.getRight(density, layoutDirection),
@@ -65,7 +67,6 @@ internal fun ActivitySizedDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
             dismissOnClickOutside = dismissOnClickOutside,
-            dismissOnBackPress = dismissOnBackPress,
             usePlatformDefaultWidth = false,
             decorFitsSystemWindows = false,
         ),
@@ -76,7 +77,7 @@ internal fun ActivitySizedDialog(
                 if (position.x.isFinite() && position.y.isFinite()) {
                     val left = position.x.roundToInt()
                     val top = position.y.roundToInt()
-                    insets = Insets.of(
+                    insets = InsetsCompat.of(
                         (bounds.left + system.left - left).coerceAtLeast(0),
                         (bounds.top + system.top - top).coerceAtLeast(0),
                         (left + coordinates.size.width - bounds.right + system.right).coerceAtLeast(0),

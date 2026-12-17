@@ -218,6 +218,16 @@ object ModelsCopy {
     val XAI_CODE_BODY: String get() = tr(R.string.signin_xai_code_body)
     val XAI_CODE_COPY_REOPEN: String get() = tr(R.string.signin_xai_code_copy_reopen)
     val XAI_CODE_WAITING: String get() = tr(R.string.signin_xai_code_waiting)
+    val CODEX_CODE_TITLE: String get() = tr(R.string.signin_codex_code_title)
+    val CODEX_CODE_BODY: String get() = tr(R.string.signin_codex_code_body)
+    val CODEX_CODE_COPY_REOPEN: String get() = tr(R.string.signin_codex_code_copy_reopen)
+    val CODEX_CODE_WAITING: String get() = tr(R.string.signin_codex_code_waiting)
+
+    // 设备码面板的文字按家取:xAI 的写 xAI,Codex 的写 OpenAI,不能串
+    fun codeTitle(kind: SignInKind) = if (kind == SignInKind.Codex) CODEX_CODE_TITLE else XAI_CODE_TITLE
+    fun codeBody(kind: SignInKind) = if (kind == SignInKind.Codex) CODEX_CODE_BODY else XAI_CODE_BODY
+    fun codeCopyReopen(kind: SignInKind) = if (kind == SignInKind.Codex) CODEX_CODE_COPY_REOPEN else XAI_CODE_COPY_REOPEN
+    fun codeWaiting(kind: SignInKind) = if (kind == SignInKind.Codex) CODEX_CODE_WAITING else XAI_CODE_WAITING
     val XAI_403_NOTE: String get() = tr(R.string.signin_xai_403_note)
     val XAI_403_LINK: String get() = tr(R.string.signin_xai_403_link)
     val SET_MAIN: String get() = tr(R.string.signin_set_main)
@@ -228,64 +238,83 @@ object ModelsCopy {
 
     fun codeValid(minutes: Int) = tr(R.string.signin_xai_code_valid, minutes)
 
+    fun codeValid(kind: SignInKind, minutes: Int) =
+        tr(if (kind == SignInKind.Codex) R.string.signin_codex_code_valid else R.string.signin_xai_code_valid, minutes)
+
     /** 「用账号登录」一组里每家下面那一行小字。 */
     fun signInRowLine(kind: SignInKind) = when (kind) {
         SignInKind.ChatGpt -> tr(R.string.signin_row_chatgpt)
+        SignInKind.Codex -> tr(R.string.signin_row_codex)
         SignInKind.Xai -> tr(R.string.signin_row_xai)
         SignInKind.OpenRouter -> tr(R.string.signin_row_openrouter)
     }
 
     fun signInTitle(kind: SignInKind) = when (kind) {
         SignInKind.ChatGpt -> CHATGPT_TITLE
+        SignInKind.Codex -> tr(R.string.signin_codex_title)
         SignInKind.Xai -> tr(R.string.signin_xai_title)
         SignInKind.OpenRouter -> tr(R.string.signin_openrouter_title)
     }
 
     fun signInBody(kind: SignInKind) = when (kind) {
         SignInKind.ChatGpt -> CHATGPT_BODY
+        SignInKind.Codex -> tr(R.string.signin_codex_body)
         SignInKind.Xai -> tr(R.string.signin_xai_body)
         SignInKind.OpenRouter -> tr(R.string.signin_openrouter_body)
     }
 
     /** 登录前要先说清的风险(黄底);没有为 null。 */
-    fun signInRisk(kind: SignInKind): String? = if (kind == SignInKind.Xai) tr(R.string.signin_xai_risk) else null
+    fun signInRisk(kind: SignInKind): String? = when (kind) {
+        SignInKind.Xai -> tr(R.string.signin_xai_risk)
+        SignInKind.Codex -> tr(R.string.signin_codex_risk)
+        else -> null
+    }
 
     /** 登录前的补充说明(灰底);没有为 null。 */
     fun signInInfo(kind: SignInKind): String? = when (kind) {
         SignInKind.ChatGpt -> null
+        SignInKind.Codex -> tr(R.string.signin_codex_note)
         SignInKind.Xai -> tr(R.string.signin_stored_note)
         SignInKind.OpenRouter -> tr(R.string.signin_openrouter_note)
     }
 
     fun signInStart(kind: SignInKind) = when (kind) {
         SignInKind.ChatGpt -> CHATGPT_CONTINUE
+        SignInKind.Codex -> tr(R.string.signin_continue)
         SignInKind.Xai -> tr(R.string.signin_continue)
         SignInKind.OpenRouter -> tr(R.string.signin_openrouter_authorize)
     }
 
     fun signInWaiting(kind: SignInKind) = when (kind) {
         SignInKind.ChatGpt -> CHATGPT_WAITING
+        SignInKind.Codex -> tr(R.string.signin_codex_starting)
         SignInKind.Xai -> tr(R.string.signin_xai_starting)
         SignInKind.OpenRouter -> tr(R.string.signin_openrouter_waiting)
     }
 
     fun accountManage(kind: SignInKind) = when (kind) {
         SignInKind.OpenRouter -> tr(R.string.signin_openrouter_manage)
+        SignInKind.Codex -> tr(R.string.account_manage_codex)
         else -> tr(R.string.account_manage_xai)
     }
 
     /** 账号登录详情下面的说明:在用什么、退出后怎样。 */
     fun accountNote(kind: SignInKind, signedIn: Boolean) = when (kind) {
         SignInKind.OpenRouter -> tr(if (signedIn) R.string.signin_openrouter_signed_in_note else R.string.signin_openrouter_signed_out_note)
+        SignInKind.Codex -> tr(if (signedIn) R.string.account_signed_in_note_codex else R.string.account_signed_out_note_codex)
         else -> tr(if (signedIn) R.string.account_signed_in_note_xai else R.string.account_signed_out_note)
     }
 
-    fun accountFailure(e: AccountSignInException): String = when (e.reason) {
+    fun accountFailure(e: AccountSignInException): String = accountFailure(e, null)
+
+    /** 同上;「没有可用订阅」那一句按家写,Codex 不能写成 xAI。 */
+    fun accountFailure(e: AccountSignInException, provider: AccountProvider?): String = when (e.reason) {
         AccountSignInFailure.Denied -> tr(R.string.account_fail_denied)
         AccountSignInFailure.Expired -> tr(R.string.account_fail_expired)
         AccountSignInFailure.TimedOut -> tr(R.string.account_fail_timed_out)
         AccountSignInFailure.Rejected -> tr(R.string.account_fail_rejected, e.code ?: "unknown")
-        AccountSignInFailure.NoSubscription -> tr(R.string.account_fail_no_sub)
+        AccountSignInFailure.NoSubscription ->
+            tr(if (provider == AccountProvider.Codex) R.string.account_fail_no_sub_codex else R.string.account_fail_no_sub)
         AccountSignInFailure.Network -> tr(R.string.account_fail_network)
         AccountSignInFailure.BadIssuer -> tr(R.string.account_fail_issuer)
     }
@@ -424,6 +453,7 @@ object ModelsCopy {
         ProviderConfig.Kind.OpenAiResponses -> "OpenAI Responses"
         ProviderConfig.Kind.ChatGpt -> "ChatGPT"
         ProviderConfig.Kind.Xai -> "xAI Responses"
+        ProviderConfig.Kind.Codex -> "Codex"
     }
 
     fun shortUrl(url: String) = url.removePrefix("https://").removePrefix("http://")

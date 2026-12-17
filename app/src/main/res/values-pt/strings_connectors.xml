@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_hub_tab_connectors">Conectores</string>
+    <string name="connectors_note">Contas ligadas (Gmail, Drive, Calendário, Facebook) e servidores MCP. Ler é livre; enviar, publicar, partilhar ou apagar pede sempre a sua confirmação primeiro. Os tokens ficam encriptados neste telemóvel.</string>
+    <string name="connectors_google_title">Google — Gmail, Drive, Calendário</string>
+    <string name="connectors_not_connected">Não ligado</string>
+    <string name="connectors_google_connected">Conta Google ligada</string>
+    <string name="connectors_google_hint">Um só login Google serve Gmail, Drive e Calendário.</string>
+    <string name="connectors_google_client_id">Client ID Google (seu)</string>
+    <string name="connectors_google_client_id_hint">Crie-o no seu Google Cloud (tipo Desktop app) — ver CONECTORES-MCP.md. Nenhum segredo fica guardado no aplicativo.</string>
+    <string name="connectors_connect_google">Ligar conta Google</string>
+    <string name="connectors_reconnect">Voltar a ligar conta Google</string>
+    <string name="connectors_disconnect">Desligar</string>
+    <string name="connectors_disconnect_google_body">Remover os tokens Google deste telemóvel? Gmail, Drive e Calendário param até voltar a ligar.</string>
+    <string name="connectors_scopes">Scopes concedidos:</string>
+    <string name="connectors_facebook_title">Facebook</string>
+    <string name="connectors_facebook_hint">Token Graph API da sua app Meta. Publicar exige permissões aprovadas pela Meta (app review).</string>
+    <string name="connectors_facebook_token">Token de acesso Facebook</string>
+    <string name="connectors_connect_facebook">Validar e guardar token</string>
+    <string name="connectors_disconnect_facebook_body">Remover o token Facebook deste telemóvel?</string>
+    <string name="connectors_enabled_title">Conectores activos</string>
+    <string name="connectors_calendar">Google Calendário</string>
+    <string name="connectors_mcp_title">Servidores MCP</string>
+    <string name="connectors_mcp_empty">Nenhum servidor MCP registado. Adicione um nas definições MCP — remoto (HTTP/SSE) ou local (stdio).</string>
+    <string name="connectors_mcp_hint">As ferramentas MCP correm pelas ferramentas próprias; as de escrita pedem confirmação pelas annotations.</string>
+    <string name="connectors_audit_title">Actividade recente dos conectores</string>
+</resources>

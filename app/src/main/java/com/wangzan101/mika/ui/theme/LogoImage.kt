@@ -37,17 +37,19 @@ object LogoImage {
     /** 读图、裁成正方形、存下,成功后换新版本让界面当场换上。读不出返回 false,原来的不动。 */
     suspend fun import(context: Context, uri: Uri): Boolean = withContext(Dispatchers.IO) {
         val decoded = try {
-            ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
-                val w = info.size.width
-                val h = info.size.height
-                // 解码时就缩小,短边不超过 SIDE:大照片不会整张进内存
-                val scale = min(1f, SIDE.toFloat() / min(w, h))
-                decoder.setTargetSize((w * scale).toInt().coerceAtLeast(1), (h * scale).toInt().coerceAtLeast(1))
-                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            if (com.wangzan101.mika.compat.LegacyImageDecode.hasImageDecoder) {
+                ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
+                    val w = info.size.width
+                    val h = info.size.height
+                    val scale = min(1f, SIDE.toFloat() / min(w, h))
+                    decoder.setTargetSize((w * scale).toInt().coerceAtLeast(1), (h * scale).toInt().coerceAtLeast(1))
+                    decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                }
+            } else {
+                com.wangzan101.mika.compat.LegacyImageDecode.fromUri(context, uri, SIDE)
+                    ?: return@withContext false
             }
-        } catch (e: IOException) {
-            return@withContext false
-        } catch (e: RuntimeException) {
+        } catch (e: Throwable) {
             return@withContext false
         }
         val crop = squareCrop(decoded.width, decoded.height)

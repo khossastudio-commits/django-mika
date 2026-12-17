@@ -115,8 +115,14 @@ internal fun ShellService.canReadClipboard(): Boolean = runCatching {
     val granted = context.checkPermission(READ_CLIPBOARD_IN_BACKGROUND, Process.myPid(), Process.myUid()) ==
         PackageManager.PERMISSION_GRANTED
     val ops = context.getSystemService(AppOpsManager::class.java)
-    granted && ops.unsafeCheckOpNoThrow(OPSTR_READ_CLIPBOARD, Process.myUid(), ShellContext.SHELL_PACKAGE) ==
-        AppOpsManager.MODE_ALLOWED
+    // unsafeCheckOpNoThrow é API 29+; antes checkOpNoThrow (deprecado, mesmo efeito aqui)
+    val mode = if (android.os.Build.VERSION.SDK_INT >= 29) {
+        ops.unsafeCheckOpNoThrow(OPSTR_READ_CLIPBOARD, Process.myUid(), ShellContext.SHELL_PACKAGE)
+    } else {
+        @Suppress("DEPRECATION")
+        ops.checkOpNoThrow(OPSTR_READ_CLIPBOARD, Process.myUid(), ShellContext.SHELL_PACKAGE)
+    }
+    granted && mode == AppOpsManager.MODE_ALLOWED
 }.getOrDefault(false)
 
 internal fun ShellService.suppressOverlay(clip: ClipData): ClipData {

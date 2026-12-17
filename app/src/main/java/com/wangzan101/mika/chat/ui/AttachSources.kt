@@ -212,7 +212,9 @@ object RecentPhotos {
 
     /** 最近加进媒体库的照片,新的在前;读不到(没权限)为空。 */
     suspend fun query(context: Context, limit: Int = 120): List<PendingAttachment> = withContext(Dispatchers.IO) {
-        val base = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
+        // getContentUri(volume) é API 29+; antes usa-se o URI externo clássico
+        val base = if (Build.VERSION.SDK_INT >= 29) MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
+            else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
         val args = Bundle().apply {
             putStringArray(ContentResolver.QUERY_ARG_SORT_COLUMNS, arrayOf(MediaStore.Images.Media.DATE_ADDED))
             putInt(ContentResolver.QUERY_ARG_SORT_DIRECTION, ContentResolver.QUERY_SORT_DIRECTION_DESCENDING)
@@ -258,7 +260,10 @@ private class StoredAttachImages(private val context: Context) : AttachImages {
         cache.get(key)?.let { return@withContext it }
         val bmp = runCatching {
             when (image) {
-                is AttachImage.Picked -> context.contentResolver.loadThumbnail(Uri.parse(image.uri), Size(px, px), null).asImageBitmap()
+                // loadThumbnail é API 29+; na API 26-28 decodifica reduzido via BitmapFactory
+                is AttachImage.Picked -> if (Build.VERSION.SDK_INT >= 29)
+                    context.contentResolver.loadThumbnail(Uri.parse(image.uri), Size(px, px), null).asImageBitmap()
+                else com.wangzan101.mika.compat.LegacyImageDecode.fromUri(context, Uri.parse(image.uri), px)?.asImageBitmap()
                 is AttachImage.Sent -> sentBytes(image)?.let { decodeSmall(it, px) }
             }
         }.getOrNull()
@@ -284,12 +289,17 @@ private class StoredAttachImages(private val context: Context) : AttachImages {
 
 /** 解成短边不小于 [px] 的缩小图(按 2 的倍数缩),照片的方向按 EXIF 摆正。 */
 private fun decodeSmall(bytes: ByteArray, px: Int): ImageBitmap =
-    ImageDecoder.decodeBitmap(ImageDecoder.createSource(ByteBuffer.wrap(bytes))) { d, info, _ ->
-        val short = minOf(info.size.width, info.size.height)
-        var sample = 1
-        while (short / (sample * 2) >= px) sample *= 2
-        d.setTargetSampleSize(sample)
-    }.asImageBitmap()
+    if (com.wangzan101.mika.compat.LegacyImageDecode.hasImageDecoder) {
+        ImageDecoder.decodeBitmap(ImageDecoder.createSource(ByteBuffer.wrap(bytes))) { d, info, _ ->
+            val short = minOf(info.size.width, info.size.height)
+            var sample = 1
+            while (short / (sample * 2) >= px) sample *= 2
+            d.setTargetSampleSize(sample)
+        }.asImageBitmap()
+    } else {
+        (com.wangzan101.mika.compat.LegacyImageDecode.fromBytes(bytes, px)
+            ?: android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888)).asImageBitmap()
+    }
 
 /** 读一张附件图(在后台);还没读到、读不到时为 null。 */
 @Composable

@@ -673,7 +673,9 @@ class MiniAppActivity : ComponentActivity() {
          */
         fun intent(context: Context, appId: String): Intent =
             Intent(context, MiniAppActivity::class.java).setData(Uri.parse(documentData(appId)))
-                .putExtra(EXTRA_APP, appId).setIdentifier("miniapp:$appId")
+                .putExtra(EXTRA_APP, appId)
+                // setIdentifier é API 29+; no Legacy o data já distingue o mini app.
+                .apply { if (android.os.Build.VERSION.SDK_INT >= 29) setIdentifier("miniapp:$appId") }
 
         /** 小应用界面 intent 的 data：每个小应用一个、每次一样，系统据此把它放回自己的最近任务格子。 */
         internal fun documentData(appId: String): String = "mika-miniapp://app/$appId"

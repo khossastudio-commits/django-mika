@@ -9,6 +9,7 @@ import com.wangzan101.mika.core.model.ModelListResult
 import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.core.model.oauth.AccountSignInException
 import com.wangzan101.mika.core.model.oauth.AccountSignInFailure
+import com.wangzan101.mika.core.model.oauth.CodexAuth
 import com.wangzan101.mika.core.model.oauth.DeviceChallenge
 import com.wangzan101.mika.core.model.oauth.OpenRouterAuth
 import com.wangzan101.mika.core.model.oauth.XaiAuth
@@ -20,6 +21,7 @@ import com.wangzan101.mika.settings.ModelOptions
 import com.wangzan101.mika.settings.Provider
 import com.wangzan101.mika.settings.ProviderConfig
 import com.wangzan101.mika.settings.chatGptProvider
+import com.wangzan101.mika.settings.codexProvider
 import com.wangzan101.mika.settings.chatGptRegistration
 import com.wangzan101.mika.settings.chatGptSession
 import com.wangzan101.mika.settings.connectAccount
@@ -113,6 +115,7 @@ fun ModelSetupViewModel.signInWithAccount(provider: AccountProvider) {
                 val (p, listed) = when (provider) {
                     AccountProvider.Xai -> connectXai(browser)
                     AccountProvider.OpenRouter -> connectOpenRouter(browser)
+                    AccountProvider.Codex -> connectCodex(browser)
                 }
                 if (!store.roles.value.hasMain) {
                     val options = ModelOptions.ofProvider(p, store.list())
@@ -131,7 +134,7 @@ fun ModelSetupViewModel.signInWithAccount(provider: AccountProvider) {
             val failure = e as? AccountSignInException ?: AccountSignInException(AccountSignInFailure.Network, cause = e)
             signIns.recordAccountFailure(provider.name, failure.reason.name, failure.code)
             browser.returnToApp()
-            signIns.finishAccount(AccountOutcome(provider.target, failure = ModelsCopy.accountFailure(failure)))
+            signIns.finishAccount(AccountOutcome(provider.target, failure = ModelsCopy.accountFailure(failure, provider)))
         }
     }
     if (!started) _state.update { it.copy(accountSignIn = AccountSignInUi()) }
@@ -143,6 +146,17 @@ internal suspend fun ModelSetupViewModel.connectXai(browser: SignInBrowser): Pai
     val existing = store.xaiProvider()
     val listed = store.listModels(ProviderConfig.Kind.Xai, session.apiBase.ifBlank { XaiAuth.API_BASE }, session.accessToken)
     return store.connectAccount(session, (listed as? ModelListResult.Ok)?.models ?: existing?.models.orEmpty()) to listed
+}
+
+/** Codex 设备码登录,列出模型,存成(或更新)那一家。免费、Go 账号也走这条路;列不出模型时用内置清单(含 Luna),能不能用由服务端按套餐决定。 */
+internal suspend fun ModelSetupViewModel.connectCodex(browser: SignInBrowser): Pair<Provider, ModelListResult> {
+    val session = store.codexAuth.signIn(openBrowser = browser::open, onChallenge = ::publishDevice)
+    val existing = store.codexProvider()
+    val listed = store.listModels(ProviderConfig.Kind.Codex, CodexAuth.API_BASE, session.accessToken)
+    val models = (listed as? ModelListResult.Ok)?.models?.takeIf { it.isNotEmpty() }
+        ?: existing?.models?.takeIf { it.isNotEmpty() }
+        ?: CodexAuth.FALLBACK_MODELS
+    return store.connectAccount(session, models) to listed
 }
 
 /** OpenRouter 授权换 Key,列出模型,按 OpenRouter 预设存下(或更新)那一家。 */
@@ -176,7 +190,7 @@ fun ModelSetupViewModel.signOutAccount(providerId: String) {
     scope.launch {
         withContext(io) {
             val p = store.provider(providerId) ?: return@withContext
-            if (p.kind == ProviderConfig.Kind.Xai) store.signOutAccount(providerId) else store.signOutOpenRouter(providerId)
+            if (p.kind == ProviderConfig.Kind.Xai || p.kind == ProviderConfig.Kind.Codex) store.signOutAccount(providerId) else store.signOutOpenRouter(providerId)
         }
         _state.update { snapshot(it.copy(listing = it.listing - providerId)) }
     }

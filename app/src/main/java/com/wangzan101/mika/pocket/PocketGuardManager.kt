@@ -191,10 +191,12 @@ class PocketGuardManager(private val context: Context) : SensorEventListener, Gu
         val params = WindowManager.LayoutParams(-1, -1, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                 WindowManager.LayoutParams.FLAG_FULLSCREEN or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT)
+        // layoutInDisplayCutoutMode só existe da API 28; na 26/27 acedê-lo
+        // é NoSuchFieldError (crash real v69 no Honor). ALWAYS é API 30+.
         if (Build.VERSION.SDK_INT >= 30) {
             params.setFitInsetsTypes(0)
             params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-        } else {
+        } else if (Build.VERSION.SDK_INT >= 28) {
             params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
         return try {
@@ -203,7 +205,7 @@ class PocketGuardManager(private val context: Context) : SensorEventListener, Gu
             guard = view
             owner = service
             true
-        } catch (error: RuntimeException) {
+        } catch (error: Throwable) {
             MikaLog.w(TAG, "pocket guard could not attach", error)
             false
         }

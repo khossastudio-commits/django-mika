@@ -84,9 +84,31 @@
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
+    <!-- Mika Legacy (Android 8): armazenamento clássico de escrita. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
+    <!-- Casa inteligente / dispositivos próximos (smarthome/): descoberta mDNS + BLE.
+         mDNS: só o MulticastLock (normal). BLE Android 8-11: BLUETOOTH/ADMIN normais
+         (maxSdk 30) + ACCESS_FINE_LOCATION já declarada acima, pedida só no scan.
+         BLE Android 12+: BLUETOOTH_SCAN runtime com neverForLocation (não derivamos
+         localização dos scans); BLUETOOTH_CONNECT só para nomes/ligações futuras
+         com confirmação. Ver smarthome/README.md. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
     <!-- 对话页附件可以拍照(走系统相机),声明用到相机、但不是必需:没有相机的设备照常安装。
          有的系统按 APK 特征给应用分类,不声明时 Mika 可能被当成游戏、限制刷新率;这条声明要留着 -->
@@ -110,6 +132,12 @@
         android:required="false" />
     <uses-feature
         android:name="android.hardware.location.gps"
+        android:required="false" />
+
+    <!-- Descoberta de dispositivos próximos usa Bluetooth LE, mas não é obrigatório:
+         sem BLE o Mika instala na mesma, só não faz scan Bluetooth. -->
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
         android:required="false" />
 
     <!-- list_apps 列出可启动的 App;解析系统权限框所在的包,用于判断「被切走」 -->
@@ -202,6 +230,16 @@
                 <data android:mimeType="*/*" />
             </intent-filter>
         </activity>
+
+        <!-- Diagnóstico de crash (2026-12-17): mostra o stack trace em vez de fechar em branco.
+             v70: processo separado :crash — na v69 a Activity vivia no processo que crashou
+             e morria com ele 350 ms depois, escondendo o erro. -->
+        <activity
+            android:name=".diag.CrashActivity"
+            android:process=":crash"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
 
         <activity
             android:name=".self.SelfNotificationActivity"
@@ -591,10 +629,13 @@
             android:multiprocess="false"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
+        <!-- Desligado por omissão: provider de biblioteca a correr antes da Application é
+             suspeito no crash de arranque Android 8, e o ajudante shell só arranca em API 31+
+             (BuiltinShellManager.MIN_SDK=S). MikaApp liga-o em API 31+. -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"
-            android:enabled="true"
+            android:enabled="false"
             android:exported="true"
             android:multiprocess="false"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
@@ -612,8 +653,30 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".task.TriggerAlarmReceiver" android:exported="false" />
+        <receiver android:name=".followup.FollowUpAlarmReceiver" android:exported="false" />
+        <receiver android:name=".vpsbridge.VpsBridgeHeartbeatReceiver" android:exported="false" />
 
         <receiver android:name=".teach.TeachReceiver" android:exported="false" />
+        <!-- Crash arranque Android 8 (2026-12-17): providers de biblioteca fora do arranque;
+             ML Kit inicializa preguiçosamente no primeiro OCR. -->
+        <provider
+            android:name="com.google.mlkit.common.internal.MlKitInitProvider"
+            android:authorities="${applicationId}.mlkitinitprovider"
+            tools:node="remove" />
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+            <meta-data
+                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
     </application>
 
 </manifest>

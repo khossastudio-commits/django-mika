@@ -425,11 +425,17 @@ class CallRuntime(internal val app: MikaApp) {
         val taskBinding = CallTaskBinding(call)
         val dtmfBudget = CallDtmfBudget()
         val number get() = numberOf(call)
-        val direction get() = when (call.details?.callDirection) {
-            Call.Details.DIRECTION_INCOMING -> CallDirection.INCOMING
-            Call.Details.DIRECTION_OUTGOING -> CallDirection.OUTGOING
-            else -> null
-        }
+        // Details.callDirection é API 29+; na API 26-28 infere-se do estado
+        val direction get(): CallDirection? =
+            if (Build.VERSION.SDK_INT >= 29) when (call.details?.callDirection) {
+                Call.Details.DIRECTION_INCOMING -> CallDirection.INCOMING
+                Call.Details.DIRECTION_OUTGOING -> CallDirection.OUTGOING
+                else -> null
+            } else when (call.state) {
+                Call.STATE_RINGING -> CallDirection.INCOMING
+                Call.STATE_DIALING, Call.STATE_CONNECTING, Call.STATE_SELECT_PHONE_ACCOUNT -> CallDirection.OUTGOING
+                else -> null
+            }
         val phase get() = when (call.state) {
             Call.STATE_DIALING, Call.STATE_SELECT_PHONE_ACCOUNT, Call.STATE_NEW -> CallPhase.DIALING
             Call.STATE_RINGING -> CallPhase.RINGING
@@ -531,7 +537,8 @@ class CallRuntime(internal val app: MikaApp) {
 
         fun numberOf(call: Call): String? {
             val details = call.details ?: return null
-            if (details.callDirection == Call.Details.DIRECTION_INCOMING &&
+            // callDirection é API 29+; antes, apresentação restrita esconde o número na mesma
+            if ((Build.VERSION.SDK_INT < 29 || details.callDirection == Call.Details.DIRECTION_INCOMING) &&
                 details.handlePresentation != TelecomManager.PRESENTATION_ALLOWED) return null
             return details.handle?.takeIf { it.scheme == PhoneAccount.SCHEME_TEL }
                 ?.schemeSpecificPart?.let(CallPolicy::incomingNumber)
