@@ -185,7 +185,7 @@ internal fun UpdatesScreen(onBack: () -> Unit, scrollState: ScrollState? = null)
                                     .apply(check, base, force = conflicts > 0)
                                 appliedVersion = applied.version
                                 contentCheck = null
-                                note = applied.version
+                                note = "applied:" + applied.version
                             } catch (e: CancellationException) { throw e }
                             catch (e: Exception) { note = e.message }
                             finally { contentBusy = false }
@@ -239,9 +239,10 @@ internal fun UpdatesScreen(onBack: () -> Unit, scrollState: ScrollState? = null)
         note?.let {
             Spacer(Modifier.height(8.dp))
             FooterNote(
-                when (it) {
-                    "saved" -> stringResource(R.string.updates_source_saved)
-                    "invalid" -> stringResource(R.string.updates_source_invalid)
+                when {
+                    it == "saved" -> stringResource(R.string.updates_source_saved)
+                    it.startsWith("applied:") -> stringResource(R.string.updates_content_applied, it.removePrefix("applied:"))
+                    it == "invalid" -> stringResource(R.string.updates_source_invalid)
                     else -> stringResource(R.string.updates_error, it)
                 },
             )
