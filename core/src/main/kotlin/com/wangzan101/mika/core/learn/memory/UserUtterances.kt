@@ -49,7 +49,7 @@ class UserUtterances {
 
     /**
      * [content] 里的具体值在 [quote] 和用户本次说的话里都找不到的那些:模型转述时从屏幕上抄来的值。
-     * 具体值 = 引号内的内容、数字(中文数字、分隔开的数字先统一成一串阿拉伯数字)、3 个字母以上的英文/编号、
+     * 具体值 = 引号内的内容、数字(中文数字、分隔开的数字先统一成一串阿拉伯数字)、拉丁专名/编号(见 [latinSpecifics])、
      * 地址片段(地名标志字连同前两个字,如「张江路」「一品苑」;只取两个字,模型多补一个区名不至于误拒)。
      * 标志字里单个字的那些(道、里、园、市、号…)也是很多普通词的结尾或开头:「知道」「公园」「城市」不是地址,
      * 转述时换个说法带出它们不算补了具体值([ordinaryWord])。
@@ -78,12 +78,44 @@ class UserUtterances {
         val c = comparable(content)
         val said = (sources + quote).map(::comparable)
         val specifics = QUOTED.findAll(c).map { it.groupValues[1] } + DIGITS.findAll(c).map { it.value } +
-            LATIN.findAll(c).map { it.value } + PLACE.findAll(c).filterNot { ordinaryWord(c, it) }.map { it.value }
+            latinSpecifics(c) + PLACE.findAll(c).filterNot { ordinaryWord(c, it) }.map { it.value }
         return specifics.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
             .filter { v -> said.none { it.contains(v, ignoreCase = true) } }.toList()
     }
 
-    private fun comparable(s: String) = PERSON.replace(NumberText.collapse(s), "")
+    /**
+     * 拉丁词里算「具体值」的那些。中文内容里冒出的拉丁词多半是名字、品牌、编号,照旧全算;
+     * 拉丁字母语言(葡、英、西…)里整句都是拉丁词,普通词是转述本身,不能算用户没说过的细节——
+     * 以前全算,葡语第三人称转述(「Prefere ser tratado por…」)永远被拒,偏好存不进去。
+     * 这类语言里只算:带数字或内部符号的编号、内部大写(WiFi)、全大写缩略、
+     * 以及不在句首的大写词(专名:人名、地名)。句首大写分不清是专名还是普通词,不算。
+     */
+    private fun latinSpecifics(c: String): List<String> {
+        val hasHan = c.any { it.code in 0x3400..0x4DBF || it.code in 0x4E00..0x9FFF || it.code in 0xF900..0xFAFF }
+        return LATIN.findAll(c).mapNotNull { m ->
+            val token = m.value.trimEnd('.', '_', '-')
+            if (token.length < 3) return@mapNotNull null
+            val specific = hasHan ||
+                token.any { it.isDigit() || it == '.' || it == '_' || it == '-' } ||
+                token.drop(1).any { it.isUpperCase() } ||
+                (token.first().isUpperCase() && !sentenceStart(c, m.range.first))
+            token.takeIf { specific }
+        }.toList()
+    }
+
+    /** [at] 之前没有字,或前一个非空白字是句读/开引号:这个词在句首,大写不说明是专名。 */
+    private fun sentenceStart(c: String, at: Int): Boolean {
+        var i = at - 1
+        while (i >= 0 && c[i].isWhitespace()) i--
+        return i < 0 || c[i] in ".!?…:;。！？；「『“\"'([{"
+    }
+
+    // 去掉变音符号再比:用户写 Mocambique、转述写 Moçambique(或反过来)是同一个值,不该误拒
+    private fun comparable(s: String): String {
+        val folded = Normalizer.normalize(PERSON.replace(NumberText.collapse(s), ""), Normalizer.Form.NFD)
+            .filter { Character.getType(it) != Character.NON_SPACING_MARK.toInt() }
+        return Normalizer.normalize(folded, Normalizer.Form.NFC)
+    }
 
     /**
      * [PLACE] 命中的这一段其实是个普通词,不是地址:以单个标志字结尾的常用词(「知道」「公园」「手机号」),
@@ -152,7 +184,8 @@ class UserUtterances {
         val CLAUSE_END = safeRegex("[,،、。;；!！?？؟\\n]|\\.(?=\\s|$)", "[,;!?\\n]")
         val QUOTED = safeRegex("[「『“\"]([^「」『』“”\"\n]+)[」』”\"]", "\"([^\"]+)\"")
         val DIGITS = safeRegex("\\d+", "[0-9]+")
-        val LATIN = safeRegex("[A-Za-z][A-Za-z0-9._-]{2,}", "[A-Za-z][A-Za-z0-9]{2,}")
+        // 带重音的拉丁字母也算词的一部分(Moçambique 不能拆成 Mo + ambique);comparable 已去变音符号,这里留着是兜底
+        val LATIN = safeRegex("[A-Za-zÀ-ÖØ-öø-ÿĀ-ſ][A-Za-zÀ-ÖØ-öø-ÿĀ-ſ0-9._-]{2,}", "[A-Za-z][A-Za-z0-9]{2,}")
         // Han por intervalos explícitos: \p{IsHan} é rejeitado pelo ICU do Android 8
         // (crash real v69 no Honor). Fallback "(?!)" desliga só este detector.
         val PLACE = safeRegex(

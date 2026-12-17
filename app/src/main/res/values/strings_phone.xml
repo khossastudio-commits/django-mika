@@ -235,6 +235,6 @@
     <string name="phone_computer_hint">When the phone asks “Allow USB debugging?”, tick “Always allow”</string>
     <string name="phone_computer_waiting">Waiting for the command on the computer…</string>
     <string name="legacy_control_title">Legacy control (Android 8–11)</string>
-    <string name="legacy_control_body">On this phone Django Mika opens apps on your real screen and, with accessibility on, reads and operates what is showing. There is no background virtual screen and no Wireless debugging on Android 8 — do not look for pairing. Steps: tap the button above, open Django Mika under Accessibility (on some phones under Installed services), turn it on and allow. You will see every action on screen, and sensitive actions still ask first.</string>
+    <string name="legacy_control_body">On this phone Django Mika opens apps on your real screen and, with accessibility on, reads and operates what is showing. There is no background virtual screen on this Android — do not look for pairing. Steps: tap the button above, open Django Mika under Accessibility (on some phones under Installed services), turn it on and allow. You will see every action on screen, and sensitive actions still ask first.</string>
     <string name="legacy_control_ready">Legacy control ready: apps open on your real screen; accessibility reads and operates it</string>
 </resources>

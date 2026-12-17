@@ -40,6 +40,19 @@ class ConnectorService(
             else -> "disconnected"
         }
         val googleSetup = state.googleClientId.isBlank()
+        fun googleNote(id: String, base: String? = null): String? {
+            val missing = if (state.googleConnected) {
+                ConnectorSetup.missingScopes(id, state.googleScopes)
+            } else {
+                emptyList()
+            }
+            return when {
+                missing.isNotEmpty() ->
+                    "Scope em falta (${missing.joinToString()}): voltar a ligar a conta Google."
+                state.googleLastError != null -> "Último teste/autorização falhou: ${state.googleLastError}"
+                else -> base
+            }
+        }
         return listOf(
             ConnectorInfo(
                 id = "gmail", name = "Gmail", kind = "gmail",
@@ -47,7 +60,10 @@ class ConnectorService(
                 account = state.googleAccount,
                 scopes = state.googleScopes.filter { "gmail" in it },
                 actions = GMAIL_ACTIONS,
-                note = if (googleSetup) "Falta o client ID Google nas definições." else null,
+                note = googleNote(
+                    "gmail",
+                    if (googleSetup) "Falta o client ID Google nas definições (guia passo a passo em Conectores)." else null,
+                ),
             ),
             ConnectorInfo(
                 id = "drive", name = "Google Drive", kind = "drive",
@@ -55,7 +71,10 @@ class ConnectorService(
                 account = state.googleAccount,
                 scopes = state.googleScopes.filter { "drive" in it },
                 actions = DRIVE_ACTIONS,
-                note = "Scope drive.file: só ficheiros criados/abertos pelo Django Mika.",
+                note = googleNote(
+                    "drive",
+                    "Scope drive.file: só ficheiros criados/abertos pelo Django Mika.",
+                ),
             ),
             ConnectorInfo(
                 id = "calendar", name = "Google Calendário", kind = "calendar",
@@ -63,13 +82,15 @@ class ConnectorService(
                 account = state.googleAccount,
                 scopes = state.googleScopes.filter { "calendar" in it },
                 actions = CALENDAR_ACTIONS,
+                note = googleNote("calendar"),
             ),
             ConnectorInfo(
                 id = "facebook", name = "Facebook", kind = "facebook",
                 status = status("facebook", state.facebookConnected, false),
                 account = state.facebookAccount,
                 actions = FACEBOOK_ACTIONS,
-                note = "Graph API oficial; publicar exige permissão aprovada pela Meta (app review).",
+                note = state.facebookLastError?.let { "Último teste falhou: $it" }
+                    ?: "Graph API oficial; publicar exige permissão aprovada pela Meta (app review).",
             ),
         ) + mcpServers()
     }
@@ -208,16 +229,7 @@ class ConnectorService(
             else -> throw IllegalArgumentException("Conector desconhecido: $connectorId")
         }
 
-    /** Access token válido, renovando com refresh token quando expirou. */
-    private fun googleAccessToken(): String {
-        val tokens = store.googleTokens()
-            ?: throw ConnectorHttpException(401, "Conta Google não ligada.")
-        if (System.currentTimeMillis() < tokens.expiresAtMs - 60_000) return tokens.accessToken
-        val refreshed = GoogleOAuth.refresh(store.googleClientId(), tokens)
-            ?: throw ConnectorHttpException(401, "Sessão Google expirada; voltar a ligar nas definições.")
-        store.saveGoogle(refreshed)
-        return refreshed.accessToken
-    }
+    private fun googleAccessToken(): String = store.freshGoogleAccessToken()
 
     private fun summarize(connectorId: String, action: String, p: JsonObject): String =
         when (connectorId to action) {

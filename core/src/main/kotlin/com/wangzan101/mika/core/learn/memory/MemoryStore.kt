@@ -79,7 +79,7 @@ class MemoryStore(
             status = MemoryStatus.active,
             createdAt = now, updatedAt = now,
         )
-        commit(_items.value + item)
+        commitOrUnavailable(_items.value + item)?.let { return Result.failure(it) }
         Result.success(remember { Change.Added(item, it) })
     }
 
@@ -104,7 +104,7 @@ class MemoryStore(
                 else -> before.replaces
             },
         )
-        commit(_items.value.map { if (it.id == id) item else it })
+        commitOrUnavailable(_items.value.map { if (it.id == id) item else it })?.let { return Result.failure(it) }
         Result.success(remember { Change.Updated(item, before, it) })
     }
 
@@ -113,7 +113,7 @@ class MemoryStore(
         val matches = _items.value.filter { it.id == id }
         if (matches.size > 1) return Result.failure(MemoryRejected("duplicate_id"))
         val before = matches.singleOrNull() ?: return Result.failure(MemoryRejected("not_found"))
-        commit(_items.value.filter { it.id != id })
+        commitOrUnavailable(_items.value.filter { it.id != id })?.let { return Result.failure(it) }
         Result.success(remember { Change.Forgot(before, it) })
     }
 
@@ -177,6 +177,16 @@ class MemoryStore(
 
     private fun cleanKeywords(keywords: List<String>) =
         keywords.map(::clean).filter { it.isNotEmpty() }.distinct().take(MAX_KEYWORDS)
+
+    /**
+     * 落盘失败(磁盘满、改名失败、写后读回对不上)不是「存好了」:返回 `unavailable` 让调用方如实告诉用户没存上,
+     * 内存里的列表不动([commit] 先落盘后改列表)。撤销不走这里,照旧抛出、令牌保留可重试。
+     */
+    private fun commitOrUnavailable(next: List<MemoryItem>): MemoryRejected? = try {
+        commit(next); null
+    } catch (e: Exception) {
+        MemoryRejected("unavailable")
+    }
 
     private fun commit(next: List<MemoryItem>) {
         // 兜底:任何写入都不能在没读到原文件时发生

@@ -125,4 +125,25 @@ class ConnectorModuleTest {
         assertFalse(reopened.state.value.toString().contains("segredo-facebook"))
         assertEquals("segredo-facebook", reopened.facebookToken())
     }
+
+    @Test
+    fun lastTestErrorPersistsAndClearsOnSuccess() {
+        val dir = Files.createTempDirectory("connectors-test-state").toFile()
+        val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+        val cipher = AesGcmKeyCipher { key }
+        val store = ConnectorStore(dir, cipher)
+        connectGoogle(store)
+        store.recordGoogleTest(ok = false, error = "gmail: HTTP 401 token expirado")
+        store.recordFacebookTest(ok = false, error = "HTTP 190")
+        val reopened = ConnectorStore(dir, cipher)
+        assertEquals("gmail: HTTP 401 token expirado", reopened.state.value.googleLastError)
+        assertTrue(reopened.state.value.googleLastTestAtMs > 0)
+        assertEquals("HTTP 190", reopened.state.value.facebookLastError)
+        // Teste que corre bem limpa o erro; desligar também.
+        reopened.recordGoogleTest(ok = true, error = null)
+        assertEquals(null, reopened.state.value.googleLastError)
+        reopened.disconnectFacebook()
+        assertEquals(null, reopened.state.value.facebookLastError)
+        assertEquals(0L, reopened.state.value.facebookLastTestAtMs)
+    }
 }

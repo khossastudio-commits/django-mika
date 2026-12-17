@@ -19,7 +19,7 @@ android {
         applicationId = "com.wangzan101.mika"
         minSdk = 26
         targetSdk = 35
-        versionCode = 75
+        versionCode = 76
         versionName = "2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GIT_HASH", "\"$gitHash\"")

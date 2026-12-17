@@ -106,7 +106,13 @@ fun PhoneOpsScreen(
             Spacer(Modifier.height(12.dp))
             StateCard(
                 MikaIcons.TouchControl, stringResource(R.string.legacy_control_title),
-                stringResource(R.string.legacy_control_body), TileTone.Neutral,
+                // Shell honesto por versão: sem Depuração sem fio antes do Android 11;
+                // no 11 existe mas o helper do Mika pede Android 12+, não se emparelha.
+                stringResource(R.string.legacy_control_body) + "\n" + stringResource(
+                    if (status.sdkInt < 30) R.string.activate_shell_short_no_wireless
+                    else R.string.activate_shell_short_wireless_unused,
+                ),
+                TileTone.Neutral,
                 Modifier.testTag("phone-legacy-control"),
             )
             WorkRows(blockedApps, onOpenAppAccess, folders, onOpenFolders, operatingPace, onOpenPace, pocketAvailable)

@@ -54,8 +54,12 @@ class EncryptedMemoryFile(
     override fun save(items: List<MemoryItem>) {
         memDir.mkdirs()
         val bytes = cipher.encrypt(json.encodeToString(serializer, items).toByteArray(Charsets.UTF_8))
-        // 先落到磁盘再改名:断电时不会留下改了名却是空的文件
-        AtomicFiles.write(file, bytes, durable = true, temp = tmp)
+        // 先落到磁盘再改名:断电时不会留下改了名却是空的文件。改名失败时 write 返回 false,
+        // 以前没人看这个返回值:内存里以为存好了,重启就没了。现在失败就抛,上层如实报没存上。
+        check(AtomicFiles.write(file, bytes, durable = true, temp = tmp)) { "memory file could not be written" }
+        // 写后读回核对:文件里正是刚写的那一份,才算真存好了
+        val back = json.decodeFromString(serializer, cipher.decrypt(file.readBytes()).toString(Charsets.UTF_8))
+        check(back == items) { "memory file did not persist as written" }
     }
 
     /** 「全部清除」:删记忆文件(含另存的坏文件)。密钥重建由调用方删别名后做。 */

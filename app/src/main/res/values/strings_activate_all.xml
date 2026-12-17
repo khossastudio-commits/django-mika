@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- “Activate everything” screen: every item shows the real system state.
+         Nothing is turned on behind the user’s back; buttons only open the
+         right system settings page (or the system permission dialog). -->
+    <string name="activate_all_title">Activate everything</string>
+    <string name="activate_entry_purpose">Accessibility, notifications, battery and more, in one place</string>
+    <string name="activate_intro">Each item shows the real state on this phone, checked just now. Nothing is turned on behind your back: tap a button, grant it in the system settings, then come back — this page checks again.</string>
+    <string name="activate_summary">%1$d of %2$d on</string>
+    <string name="activate_summary_ok">Everything verifiable is on.</string>
+    <string name="activate_summary_essential">Something essential is missing: without accessibility or notifications, Django Mika cannot operate the phone or warn you.</string>
+    <string name="activate_summary_some">The essentials are on. The remaining items make Django Mika more reliable.</string>
+    <string name="activate_state_partly">Partly</string>
+    <string name="activate_state_unknown">Check by hand</string>
+    <string name="activate_open_settings">Open settings</string>
+    <string name="activate_view_settings">View in settings</string>
+
+    <string name="activate_a11y_purpose">Lets Django Mika read the real screen and tap for you (Legacy control). Without it, it can only open apps.</string>
+    <string name="activate_a11y_steps">Path: Settings › Accessibility › Django Mika (on some phones: Installed services) › turn on and Allow.</string>
+    <string name="activate_a11y_not_running">It is switched on in settings but the service is not running. Turn it off and on again there; if the phone was just restarted, unlock it once first.</string>
+
+    <string name="activate_notif_purpose">Shows task progress, results, and “needs you” warnings.</string>
+    <string name="activate_notif_detail">Turn on notifications for Django Mika on the page that opens.</string>
+
+    <string name="activate_capsule_title">Floating capsule</string>
+    <string name="activate_capsule_purpose">The floating button that shows what Django Mika is doing and lets you talk to it over other apps.</string>
+    <string name="activate_capsule_detail_overlay_off">The capsule draws through the accessibility service, so it does not need the “draw over other apps” permission (currently off — that is fine). It appears when accessibility is running.</string>
+    <string name="activate_capsule_detail_overlay_on">The capsule draws through the accessibility service, so it does not need the “draw over other apps” permission (currently on, but unused for this). It appears when accessibility is running.</string>
+    <string name="activate_capsule_mode_off">Accessibility is running, but the capsule is turned off in Django Mika’s own settings.</string>
+    <string name="activate_capsule_open_settings">Open capsule settings</string>
+
+    <string name="activate_battery_purpose">Stops Android from putting Django Mika to sleep in the background, so tasks and reminders finish on time.</string>
+    <string name="activate_battery_detail_partly">Battery is still optimised for Django Mika: it works, but Android may delay or stop it with the screen off. Tap and choose Allow / Don’t optimise.</string>
+    <string name="activate_battery_detail_restricted">Background use is restricted for Django Mika. On the page that opens, set battery use to unrestricted / not optimised.</string>
+    <string name="activate_battery_emui_note">On Huawei/Honor (EMUI) this alone may not be enough: also allow manual start management in the next item, or EMUI may still close Django Mika.</string>
+
+    <string name="activate_emui_title">Auto-start (EMUI)</string>
+    <string name="activate_emui_purpose">Lets Django Mika start again after a restart and keep running. EMUI blocks this by default.</string>
+    <string name="activate_emui_detail">Android gives apps no way to read or change this, so Django Mika cannot verify it — it does not count in the total above. In Start management, find Django Mika and allow: auto-start, secondary start, and run in background. Manual path if the button does not open it: Settings › Battery › Start management (or Apps › Start management).</string>
+    <string name="activate_emui_button">Open Start management</string>
+    <string name="activate_emui_fallback">Could not open Start management on this phone. Use the manual path written above; app settings opened instead.</string>
+
+    <string name="activate_location_title">Location</string>
+    <string name="activate_location_purpose">Lets Django Mika answer “where am I”, use location in web pages you open, and find nearby Bluetooth devices on older Android.</string>
+    <string name="activate_location_detail_none">Not granted yet. The system will ask; choose Precise if you want exact location.</string>
+    <string name="activate_location_detail_coarse">Only approximate location is granted. Grant Precise for exact location.</string>
+    <string name="activate_location_detail_gps_off">Permission granted, but the phone’s location (GPS) is off, so no position can be read.</string>
+    <string name="activate_location_open_gps">Open location settings</string>
+
+    <string name="activate_mic_title">Microphone</string>
+    <string name="activate_mic_purpose">Lets you talk to Django Mika by voice (hold to talk, voice calls).</string>
+
+    <string name="activate_shell_title">Phone shell / helper</string>
+    <string name="activate_shell_body_no_wireless">There is no shell/helper on this Android: Wireless debugging only arrived in Android 11, so there is nothing to pair or connect here — do not look for it in Developer options. What works is Legacy control: Django Mika opens apps on your real screen and, with accessibility on, reads and operates what is showing. You see every action, and sensitive actions still ask first.</string>
+    <string name="activate_shell_body_wireless_unused">Wireless debugging exists on Android 11, but Django Mika’s helper and background virtual screen need Android 12+, so it is not used on this phone — do not pair anything. What works is Legacy control: Django Mika opens apps on your real screen and, with accessibility on, reads and operates what is showing.</string>
+    <string name="activate_shell_legacy_ready">Legacy control is ready: accessibility is running.</string>
+    <string name="activate_shell_legacy_needs_a11y">Legacy control is not ready yet: turn on accessibility above.</string>
+    <string name="activate_shell_body_modern_running">The built-in helper (shell) is connected: Django Mika can operate apps on a background virtual screen.</string>
+    <string name="activate_shell_body_modern_not_running">The built-in helper (shell) is not connected. Pairing lives in Settings › Phone control; without it, Django Mika can still open apps and use accessibility on the real screen.</string>
+    <string name="activate_shell_short_no_wireless">Shell/helper: does not exist on Android 8–10 (no Wireless debugging); control is Legacy, through accessibility.</string>
+    <string name="activate_shell_short_wireless_unused">Shell/helper: Django Mika does not use it on Android 11 (it needs Android 12+); control is Legacy, through accessibility. Do not pair anything.</string>
+</resources>

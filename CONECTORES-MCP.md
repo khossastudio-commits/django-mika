@@ -164,3 +164,45 @@ Texto a colar, com `DJANGO-MIKA-2-CONECTORES.patch` em anexo:
 
 Sem pagamento: plano Free, créditos existentes; se pedir pagamento,
 parar e reportar.
+
+## Assistente guiado no ecrã (2026-12-17)
+
+Definições → Computadores e casa → Conectores passou a mostrar, no topo,
+o estado real de cada conector padrão (Gmail, Drive, Calendário,
+Facebook): Ligado / Por configurar / Pronto para ligar / Desligado /
+Erro (com conta, scope em falta ou último erro real), com o interruptor
+na mesma linha. Gmail por MCP continua a ser um caminho separado e o
+ecrã diz isso explicitamente.
+
+- Google: guia passo a passo expansível (aberto por omissão enquanto não
+  estiver ligado) — 1) criar projecto, 2) activar Gmail/Drive/Calendar
+  APIs, 3) ecrã de consentimento Externo + utilizador de teste,
+  4) credencial OAuth tipo «Aplicação de computador» (Desktop app, o
+  tipo que o PKCE com loopback espera) e copiar o client ID,
+  5) ligar aqui, 6) testar. Botões abrem as páginas certas do Google
+  Cloud Console no navegador. O campo do client ID valida o formato
+  (apanhando client secret GOCSPX- e emails colados por engano) e o
+  botão Ligar só activa com formato válido. Limites no ecrã: modo de
+  teste expira ~7 dias, só utilizadores de teste entram, Drive só
+  `drive.file`, verificação da Google para publicar.
+- Facebook: guia honesto — criar app Meta + Facebook Login, gerar token
+  no Graph API Explorer (`pages_show_list`, `pages_manage_posts` para
+  publicar), colar e validar. Botões para developers.facebook.com,
+  Explorer e página da app review. Limites no ecrã: publicar exige app
+  review (admin em modo dev publica nas próprias páginas), perfil
+  pessoal praticamente fechado, token do Explorer expira em 1–2 h
+  (longa duração ~60 dias). Sem password, sem scraping, sem login
+  automatizado.
+- «Testar ligação» (e teste automático logo após ligar): leitura simples
+  por serviço — perfil Gmail, utilizador Drive, calendário principal,
+  /me + nº de páginas no Facebook — com resultado por conector e último
+  teste/erro guardados (encriptados) para o estado continuar honesto.
+  Não envia nem publica nada; confirmação antes de enviar/publicar
+  mantém-se intacta na ferramenta `connector`.
+- Código novo: `connectors/ConnectorSetup.kt` (validação/estado/links,
+  puro), `connectors/ConnectorTester.kt` (probes), probes de leitura em
+  `ConnectorClients.kt`, último erro/teste no `ConnectorStore`, ecrã
+  reescrito em `settings/ui/ConnectorsSection.kt`, strings PT/EN em
+  `strings_connectors.xml`, testes `ConnectorSetupTest` (6) +
+  persistência do último erro em `ConnectorModuleTest`. Nada compilado
+  nesta fase.

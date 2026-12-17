@@ -55,4 +55,9 @@
     <string name="skill_builtin_name">A built-in skill already has this name. Rename it and try again.</string>
     <string name="skill_draft_pending">A draft with this name is already waiting for review. Handle that one first.</string>
     <string name="skills_teach_sub">Do it once on your phone and Mika learns it as a skill</string>
+    <string name="memory_profile">Profile preferences</string>
+    <string name="memory_profile_add">Add a profile preference</string>
+    <string name="memory_profile_invalid">One sentence, up to 160 characters</string>
+    <string name="memory_profile_full">Profile is full; delete a few first</string>
+    <string name="memory_profile_failed">Couldn’t save it; try again later</string>
 </resources>

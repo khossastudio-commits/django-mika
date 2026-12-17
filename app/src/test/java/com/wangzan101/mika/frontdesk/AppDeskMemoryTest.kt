@@ -4,6 +4,8 @@ import com.wangzan101.mika.core.learn.memory.MemoryItem
 import com.wangzan101.mika.core.learn.memory.MemoryKind
 import com.wangzan101.mika.core.learn.memory.MemorySource
 import com.wangzan101.mika.core.learn.memory.MemoryStatus
+import com.wangzan101.mika.core.learn.memory.ProfileEntry
+import com.wangzan101.mika.core.learn.memory.ProfileStatus
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -29,6 +31,15 @@ class AppDeskMemoryTest {
         val text = AppDeskMemory({ items }).recall("座位")!!
         assertTrue(text.length <= DESK_MEMORY_MAX_CHARS)
         assertTrue(text.isNotEmpty())
+    }
+
+    // 画像(称呼、所在地)每轮都带,不靠检索:一句不相干的话也要记得怎么称呼他
+    @Test fun profileAlwaysRecalled() = runBlocking {
+        val memory = AppDeskMemory(
+            { listOf(item("a", "住在上海")) },
+            profile = { listOf(ProfileEntry("p1", "Prefere ser tratado por Sr. Almeida.", 1, ProfileStatus.active)) },
+        )
+        assertEquals("- Prefere ser tratado por Sr. Almeida.", memory.recall("que horas são?"))
     }
 
     // 读记忆卡住时只少这一段,不能把前台拖住。

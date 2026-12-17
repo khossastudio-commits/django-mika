@@ -38,6 +38,12 @@ data class ConnectorState(
     val googleConnected: Boolean = false,
     val facebookAccount: String? = null,
     val facebookConnected: Boolean = false,
+    /** Último erro real de autorização/teste Google; null se o último correu bem. */
+    val googleLastError: String? = null,
+    /** Quando foi o último teste de ligação Google (0 = nunca). */
+    val googleLastTestAtMs: Long = 0L,
+    val facebookLastError: String? = null,
+    val facebookLastTestAtMs: Long = 0L,
     /** Conectores desligados pelo utilizador (ids: gmail, drive, calendar, facebook). */
     val disabled: Set<String> = emptySet(),
 )
@@ -61,6 +67,10 @@ class ConnectorStore(
         val google: GoogleTokens? = null,
         val facebookToken: String? = null,
         val facebookAccount: String? = null,
+        val googleLastError: String? = null,
+        val googleLastTestAtMs: Long = 0L,
+        val facebookLastError: String? = null,
+        val facebookLastTestAtMs: Long = 0L,
         val disabled: Set<String> = emptySet(),
     )
 
@@ -75,6 +85,10 @@ class ConnectorStore(
         googleConnected = s.google != null,
         facebookAccount = s.facebookAccount,
         facebookConnected = !s.facebookToken.isNullOrBlank(),
+        googleLastError = s.googleLastError,
+        googleLastTestAtMs = s.googleLastTestAtMs,
+        facebookLastError = s.facebookLastError,
+        facebookLastTestAtMs = s.facebookLastTestAtMs,
         disabled = s.disabled,
     )
 
@@ -90,7 +104,12 @@ class ConnectorStore(
         update(stored.copy(googleClientId = clientId.trim()))
 
     @Synchronized
-    fun saveGoogle(tokens: GoogleTokens) = update(stored.copy(google = tokens))
+    fun saveGoogle(tokens: GoogleTokens, clearError: Boolean = true) = update(
+        stored.copy(
+            google = tokens,
+            googleLastError = if (clearError) null else stored.googleLastError,
+        ),
+    )
 
     @Synchronized
     fun googleTokens(): GoogleTokens? = stored.google
@@ -99,18 +118,45 @@ class ConnectorStore(
     fun googleClientId(): String = stored.googleClientId
 
     @Synchronized
-    fun disconnectGoogle() = update(stored.copy(google = null))
+    fun disconnectGoogle() = update(
+        stored.copy(google = null, googleLastError = null, googleLastTestAtMs = 0L),
+    )
+
+    /** Regista o resultado do teste/autorização Google para o estado visível. */
+    @Synchronized
+    fun recordGoogleTest(ok: Boolean, error: String?) = update(
+        stored.copy(
+            googleLastError = if (ok) null else error?.take(300),
+            googleLastTestAtMs = System.currentTimeMillis(),
+        ),
+    )
 
     @Synchronized
-    fun saveFacebook(token: String, account: String?) =
-        update(stored.copy(facebookToken = token.trim(), facebookAccount = account))
+    fun saveFacebook(token: String, account: String?) = update(
+        stored.copy(
+            facebookToken = token.trim(), facebookAccount = account,
+            facebookLastError = null,
+        ),
+    )
 
     @Synchronized
     fun facebookToken(): String? = stored.facebookToken
 
     @Synchronized
-    fun disconnectFacebook() =
-        update(stored.copy(facebookToken = null, facebookAccount = null))
+    fun disconnectFacebook() = update(
+        stored.copy(
+            facebookToken = null, facebookAccount = null,
+            facebookLastError = null, facebookLastTestAtMs = 0L,
+        ),
+    )
+
+    @Synchronized
+    fun recordFacebookTest(ok: Boolean, error: String?) = update(
+        stored.copy(
+            facebookLastError = if (ok) null else error?.take(300),
+            facebookLastTestAtMs = System.currentTimeMillis(),
+        ),
+    )
 
     @Synchronized
     fun setEnabled(connectorId: String, enabled: Boolean) = update(
@@ -137,6 +183,10 @@ class ConnectorStore(
                 },
                 facebookToken = root.str("facebookToken"),
                 facebookAccount = root.str("facebookAccount"),
+                googleLastError = root.str("googleLastError"),
+                googleLastTestAtMs = root["googleLastTestAtMs"]?.jsonPrimitive?.longOrNull ?: 0L,
+                facebookLastError = root.str("facebookLastError"),
+                facebookLastTestAtMs = root["facebookLastTestAtMs"]?.jsonPrimitive?.longOrNull ?: 0L,
                 disabled = (root["disabled"]?.jsonArray)
                     ?.mapNotNull { it.jsonPrimitive.contentOrNull }?.toSet().orEmpty(),
             )
@@ -157,6 +207,10 @@ class ConnectorStore(
             }
             s.facebookToken?.let { put("facebookToken", it) }
             s.facebookAccount?.let { put("facebookAccount", it) }
+            s.googleLastError?.let { put("googleLastError", it) }
+            put("googleLastTestAtMs", s.googleLastTestAtMs)
+            s.facebookLastError?.let { put("facebookLastError", it) }
+            put("facebookLastTestAtMs", s.facebookLastTestAtMs)
             put("disabled", buildJsonArray { s.disabled.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
         }
         dir.mkdirs()

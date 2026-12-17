@@ -42,16 +42,31 @@ internal object ProfileEdit : AgentTool {
         if (text != null && utterances.unsupportedSpecifics(text, quote).isNotEmpty())
             return fail("content_not_from_user", "The new profile text must be supported by the user's words.")
         val profile = ctx.config.profile!!
-        val change = when (op) {
-            "add" -> profile.add(text!!)
-            "replace" -> profile.replace(match!!, text!!)
-            "delete" -> profile.delete(match!!)
-            else -> throw ArgError("op", "must be add, replace or delete")
+        // 落盘失败要如实报没存上,不能让异常冒充成别的错误、更不能假装成功
+        val change = try {
+            when (op) {
+                "add" -> profile.add(text!!)
+                "replace" -> profile.replace(match!!, text!!)
+                "delete" -> profile.delete(match!!)
+                else -> throw ArgError("op", "must be add, replace or delete")
+            }
+        } catch (e: ArgError) {
+            throw e
+        } catch (e: Exception) {
+            return fail("profile_unavailable",
+                "The profile could not be written on the phone, so nothing was saved. Tell the user honestly it was not saved and they can try again.")
         }
         return when (change) {
-            is ProfileChange.Applied -> ok { put("applied", true); change.entry?.let { put("id", it.id) }; put("effective", "next_run") }
-            is ProfileChange.Rejected -> fail(change.code, "Profile change rejected. Existing entries: " +
-                change.existing.joinToString(" | ") { it.text })
+            // Applied 是写后读回核对过的(见 ProfileStore.writeVerified)
+            is ProfileChange.Applied -> ok {
+                put("applied", true); put("verified", true)
+                change.entry?.let { put("id", it.id) }; put("effective", "next_run")
+            }
+            is ProfileChange.Rejected -> fail(change.code, when (change.code) {
+                "write_failed" -> "The profile write did not persist on the phone, so nothing was saved. Tell the user honestly it was not saved and they can try again."
+                "invalid_sentence" -> "Profile entries are one sentence of at most 160 characters. Nothing was saved; retry with a single shorter sentence."
+                else -> "Profile change rejected. Existing entries: " + change.existing.joinToString(" | ") { it.text }
+            })
         }
     }
 }

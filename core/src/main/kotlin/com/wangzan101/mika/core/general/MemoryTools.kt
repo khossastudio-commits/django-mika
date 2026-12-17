@@ -135,6 +135,13 @@ internal object MemorySave : AgentTool {
                 return refused(ctx, a, "inference_not_requested", Feedback["memory.inference_not_requested"])
             }
         }
+        // 已经记着一模一样的:算已存好,不重复记一条(重复的偏好会让以后的注入自相矛盾)
+        store.items.value.firstOrNull { it.kind == kind && it.status.name == "active" && it.content == content.trim().replace(Regex("\\s+"), " ") }?.let { existing ->
+            return ok {
+                put("id", existing.id); put("kind", existing.kind.name); put("status", existing.status.name)
+                put("already_saved", true); put("verified", true)
+            }.committing()
+        }
         // 用户让记、内容又出自他自己的话:照存,密码、号码也一样(「记住我家 wifi 密码是 …」),用户的要求就是依据。
         // Mika 自己归纳出来的(具体值不是用户说的)仍过敏感信息这一关
         val added = store.add(kind, content, keywords, MemorySource(if (inferred) MemoryContext.INFERRED else "user_said", quote.trim(),
@@ -144,6 +151,8 @@ internal object MemorySave : AgentTool {
             onSuccess = { c ->
                 ok {
                     put("id", c.item.id); put("kind", c.item.kind.name); put("status", c.item.status.name)
+                    // 落盘在存储层写后读回核对过(见 EncryptedMemoryFile.save);到这里才是真存好了
+                    put("verified", true)
                     if (inferred) { put("inferred", true); put("note", Feedback["memory.saved_as_inferred"]) }
                 }.committing()
             },
@@ -226,7 +235,7 @@ internal object MemoryEdit : AgentTool {
         return changed.fold(
             onSuccess = { c ->
                 ok {
-                    put("op", op); put("id", id)
+                    put("op", op); put("id", id); put("verified", true)
                     when (c) {
                         is Change.Updated -> { put("kind", c.item.kind.name); put("status", c.item.status.name) }
                         is Change.Forgot -> put("deleted", true)

@@ -82,6 +82,14 @@ internal fun JsonObject.arr(k: String): JsonArray? = this[k] as? JsonArray
 object GmailClient {
     private const val BASE = "https://gmail.googleapis.com/gmail/v1/users/me"
 
+    /** Teste de ligação só de leitura: perfil da conta (email). */
+    fun probe(token: String): JsonObject {
+        val profile = ConnectorHttp.get("$BASE/profile", token)
+        return buildJsonObject {
+            put("email", profile.str("emailAddress") ?: "")
+        }
+    }
+
     fun search(token: String, query: String, max: Int): JsonObject {
         val list = ConnectorHttp.get(
             "$BASE/messages?maxResults=${max.coerceIn(1, 20)}&q=${ConnectorHttp.enc(query)}", token,
@@ -163,6 +171,18 @@ object DriveClient {
     private const val BASE = "https://www.googleapis.com/drive/v3/files"
     private const val FIELDS = "files(id,name,mimeType,size,modifiedTime,webViewLink,owners(emailAddress))"
 
+    /** Teste de ligação só de leitura: utilizador do Drive. */
+    fun probe(token: String): JsonObject {
+        val about = ConnectorHttp.get(
+            "https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,displayName)",
+            token,
+        )
+        return buildJsonObject {
+            put("email", about.obj("user")?.str("emailAddress") ?: "")
+            about.obj("user")?.str("displayName")?.let { put("name", it) }
+        }
+    }
+
     fun search(token: String, query: String, max: Int): JsonObject {
         val q = if (query.isBlank()) "trashed=false"
         else "trashed=false and name contains '${query.replace("'", "\\'")}'"
@@ -240,6 +260,18 @@ object DriveClient {
 
 object CalendarClient {
     private const val BASE = "https://www.googleapis.com/calendar/v3/calendars/primary/events"
+
+    /** Teste de ligação só de leitura: calendário principal. */
+    fun probe(token: String): JsonObject {
+        val calendar = ConnectorHttp.get(
+            "https://www.googleapis.com/calendar/v3/calendars/primary", token,
+        )
+        return buildJsonObject {
+            put("calendarId", calendar.str("id") ?: "")
+            calendar.str("summary")?.let { put("summary", it) }
+            calendar.str("timeZone")?.let { put("timeZone", it) }
+        }
+    }
 
     fun list(token: String, timeMin: String, timeMax: String, max: Int): JsonObject {
         val result = ConnectorHttp.get(

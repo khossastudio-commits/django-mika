@@ -312,6 +312,7 @@ fun SettingsScreen(
             onBack = onBack, onProblem = onProblem, onOpenModels = onOpenModels,
             onOpenPhoneOps = { page = SettingsPage.PhoneOps },
             permissions = permissionsSummary(status), onOpenPermissions = { page = SettingsPage.Permissions },
+            activateAll = activateAllSummary(), onOpenActivateAll = { page = SettingsPage.ActivateAll },
             onOpenMessagingChannels = { page = SettingsPage.MessagingChannels },
             wechatState = wechatState,
             telegramState = telegramState,
@@ -402,6 +403,11 @@ fun SettingsScreen(
             )
         }
         SettingsPage.Permissions -> PermissionsScreen(status, onBack = back, scrollState = pageScrolls.of(SettingsPage.Permissions), onFix = ::fix)
+        SettingsPage.ActivateAll -> ActivateAllScreen(
+            status, onBack = back,
+            onOpenCapsule = { setJump(SettingsJump(SettingsPage.ActivateAll, SettingsPage.Capsule)); page = SettingsPage.Capsule },
+            scrollState = pageScrolls.of(SettingsPage.ActivateAll),
+        )
         SettingsPage.AppPace -> AppPaceScreen(operatingPace, onGlobal = { flags.setOperatingPace(it); operatingPace = it }, flags, onBack = back)
         SettingsPage.Language -> LanguageScreen(language, onLanguage = { AppLanguage.set(context, it) }, onBack = back)
         SettingsPage.Recommendations -> RecommendedTasksScreen(recommendedTasks, onBack = back, onUse = onUseSavedTask)
@@ -522,6 +528,9 @@ internal fun SettingsContent(
     /** 「权限」一行右边写的(全部已开启 / 几项要处理);为空时不显示这一行。 */
     permissions: Pair<String, ValueTone>? = null,
     onOpenPermissions: () -> Unit = {},
+    /** 「Activar tudo」一行右边写的(X de Y activos);为空时不显示这一行。 */
+    activateAll: Pair<String, ValueTone>? = null,
+    onOpenActivateAll: () -> Unit = {},
     onOpenMessagingChannels: () -> Unit = {},
     wechatState: ChannelConnectionState = ChannelConnectionState.NeedsBinding,
     telegramState: ChannelConnectionState = ChannelConnectionState.NeedsBinding,
@@ -597,6 +606,17 @@ internal fun SettingsContent(
             ListRow(MikaIcons.Phone, stringResource(R.string.settings_phone_ops), first = true, onClick = onOpenPhoneOps) {
                 PhoneOpsPill(status)
                 RowChevron()
+            }
+            // Um só ecrã com o estado real de tudo o que falta activar (acessibilidade,
+            // notificações, bateria EMUI, localização, microfone) e o shell honesto.
+            activateAll?.let { (value, tone) ->
+                ListRow(
+                    MikaIcons.ListChecks, stringResource(R.string.activate_all_title),
+                    stringResource(R.string.activate_entry_purpose),
+                    onClick = onOpenActivateAll, modifier = Modifier.testTag("settings-activate-all"),
+                ) {
+                    RowValue(value, tone); RowChevron()
+                }
             }
             // 一直要开着的系统权限归在这一页;功能页缺了只出提示,点了跳过来
             permissions?.let { (value, tone) ->

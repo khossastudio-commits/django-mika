@@ -78,6 +78,7 @@ class DeskRegistry(
         DeskNotifier(app.conversations) { DeskNotifier.post(app, it) },
         AppDeskMemory(
             { app.memory.store().let { it.reloadIfNeeded(); it.items.value } },
+            profile = { app.memory.profile().snapshot() },
         )::recall,
         miniApps = { said -> withContext(Dispatchers.IO) { MiniApps.get(app).deskIndex(said) } },
     )

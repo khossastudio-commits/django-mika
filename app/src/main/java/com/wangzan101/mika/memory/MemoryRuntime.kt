@@ -123,6 +123,8 @@ class MemoryRuntime(context: Context) {
 
     @Synchronized private fun wipeFiles() {
         store().clearAll()
+        // 画像(称呼、所在地这类偏好)也是记忆:全部清除时一并清掉,不留
+        runCatching { profile().clearAll() }.onFailure { MikaLog.w(TAG, "profile clear failed", it) }
         file().wipe()
         taskMemory().clearAll()
         taskMemoryFile().wipe()

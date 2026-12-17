@@ -74,6 +74,7 @@ internal fun rememberMemoryViewModel(runtime: MemoryRuntime): State<MemoryViewMo
             val bundled = GuideCatalog.loadBundled()
             MemoryViewModel(
                 runtime.store(), runtime.skills(), scope, runtime.file().brokenNotice,
+                profile = runtime.profile(),
                 onForgotten = { id -> runtime.scope.launch(Dispatchers.IO) { runtime.stripMemory(setOf(id)) } },
                 runnableScripts = bundled.runnableScripts(),
                 builtinSkillNames = bundled.items.map { it.name }.toSet(),
@@ -121,6 +122,7 @@ fun MemoryScreen(vm: MemoryViewModel, onBack: () -> Unit) {
             SearchField(ui.query, vm::search, stringResource(R.string.search), Modifier.testTag("memory-search"))
         }
         MemoryEntries(vm, ui, MEMORY_KINDS)
+        ProfileEntries(vm, ui)
     }
     MemoryMessage(vm, ui.message)
 }
@@ -202,6 +204,50 @@ internal fun MemoryEntries(
     }
 }
 
+/**
+ * 画像段:称呼、名字、所在地、语言这类每轮对话都带上的稳定偏好。
+ * 和普通记忆一样点一条可改可删,最后一行手写一条;没有时只显示手写行,不预设任何内容。
+ */
+@Composable
+internal fun ProfileEntries(vm: MemoryViewModel, ui: MemoryUi) {
+    var editing by remember { mutableStateOf<ProfileRow?>(null) }
+    var acting by remember { mutableStateOf<ProfileRow?>(null) }
+    var adding by remember { mutableStateOf(false) }
+
+    GroupLabel(stringResource(R.string.memory_profile))
+    if (ui.profile.isNotEmpty()) {
+        GroupCard {
+            ui.profile.forEachIndexed { i, r ->
+                androidx.compose.foundation.layout.Box(Modifier.testTag("profile-row")) {
+                    ListRow(null, r.text, first = i == 0, onClick = { acting = r })
+                }
+            }
+        }
+    }
+    GroupCard(Modifier.padding(top = 8.dp)) {
+        ListRow(MikaIcons.Plus, stringResource(R.string.memory_profile_add), first = true, titleColor = MikaTheme.colors.ink, tone = TileTone.Accent, onClick = { adding = true })
+    }
+
+    acting?.let { r ->
+        ActionSheet(
+            r.text,
+            listOf(
+                SheetAction(stringResource(R.string.edit_it)) { editing = r },
+                SheetAction(stringResource(R.string.confirm_delete), destructive = true) { vm.deleteProfile(r.id) },
+            ),
+            onDismiss = { acting = null },
+        )
+    }
+    editing?.let { r ->
+        EditDialog(stringResource(R.string.edit_it), r.text, onDismiss = { editing = null },
+            maxLength = com.wangzan101.mika.core.learn.memory.ProfileStore.MAX_TEXT) { content, _ -> vm.saveProfile(r.id, content) }
+    }
+    if (adding) {
+        EditDialog(stringResource(R.string.memory_profile_add), "", onDismiss = { adding = false },
+            maxLength = com.wangzan101.mika.core.learn.memory.ProfileStore.MAX_TEXT) { content, _ -> vm.saveProfile(null, content) }
+    }
+}
+
 @Composable
 internal fun MemoryMessage(vm: MemoryViewModel, message: String?) {
     message?.let { m ->
@@ -233,13 +279,15 @@ internal fun Link(text: String, onClick: () -> Unit) {
 private fun EditDialog(
     title: String, content: String, onDismiss: () -> Unit,
     /** 手写新增时可选的类别;只有一种或没给时不显示选择。 */
-    kinds: List<Pair<MemoryKind, String>> = emptyList(), onSave: (String, MemoryKind) -> String?,
+    kinds: List<Pair<MemoryKind, String>> = emptyList(),
+    maxLength: Int = MemoryStore.MAX_CONTENT,
+    onSave: (String, MemoryKind) -> String?,
 ) {
     var kind by remember { mutableIntStateOf(0) }
     var text by remember { mutableStateOf(content) }
     var problem by remember { mutableStateOf<String?>(null) }
     val length = MemoryStore.storedLength(text)
-    val overLength = length > MemoryStore.MAX_CONTENT
+    val overLength = length > maxLength
     MikaDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -251,7 +299,7 @@ private fun EditDialog(
                     label = { Text(stringResource(R.string.memory_content)) },
                     isError = overLength,
                     supportingText = {
-                        Text(stringResource(R.string.memory_length, length, MemoryStore.MAX_CONTENT), Modifier.testTag("memory-length"))
+                        Text(stringResource(R.string.memory_length, length, maxLength), Modifier.testTag("memory-length"))
                     },
                 )
                 problem?.let { Text(it, Modifier.padding(top = 6.dp).testTag("memory-problem"), style = MikaType.Hint, color = MikaTheme.colors.bad) }

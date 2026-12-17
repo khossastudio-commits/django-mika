@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ecrã «Activar tudo»: cada item mostra o estado real do sistema.
+         Nada é activado às escondidas; os botões só abrem a página certa
+         das definições do sistema (ou o diálogo de permissão do sistema). -->
+    <string name="activate_all_title">Activar tudo</string>
+    <string name="activate_entry_purpose">Acessibilidade, notificações, bateria e mais, num só sítio</string>
+    <string name="activate_intro">Cada item mostra o estado real neste telemóvel, verificado agora. Nada é activado às escondidas: toque num botão, conceda nas definições do sistema e volte — esta página verifica outra vez.</string>
+    <string name="activate_summary">%1$d de %2$d activos</string>
+    <string name="activate_summary_ok">Está tudo o que dá para verificar activo.</string>
+    <string name="activate_summary_essential">Falta algo essencial: sem acessibilidade ou sem notificações, o Django Mika não consegue operar o telemóvel nem avisar você.</string>
+    <string name="activate_summary_some">O essencial está activo. Os itens que faltam tornam o Django Mika mais fiável.</string>
+    <string name="activate_state_partly">Parcial</string>
+    <string name="activate_state_unknown">Verificar à mão</string>
+    <string name="activate_open_settings">Abrir definições</string>
+    <string name="activate_view_settings">Ver nas definições</string>
+
+    <string name="activate_a11y_purpose">Permite ao Django Mika ler a tela real e tocar por você (controlo Legacy). Sem isto, só consegue abrir apps.</string>
+    <string name="activate_a11y_steps">Caminho: Definições › Acessibilidade › Django Mika (em alguns telemóveis: Serviços instalados) › Activar e Permitir.</string>
+    <string name="activate_a11y_not_running">Está ligado nas definições, mas o serviço não está a correr. Desligue e ligue outra vez lá; se o telemóvel acabou de reiniciar, desbloqueie uma vez primeiro.</string>
+
+    <string name="activate_notif_purpose">Mostra o progresso das tarefas, os resultados e os avisos de «precisa de você».</string>
+    <string name="activate_notif_detail">Active as notificações do Django Mika na página que abrir.</string>
+
+    <string name="activate_capsule_title">Cápsula flutuante</string>
+    <string name="activate_capsule_purpose">O botão flutuante que mostra o que o Django Mika está a fazer e permite falar com ele por cima de outras apps.</string>
+    <string name="activate_capsule_detail_overlay_off">A cápsula desenha pelo serviço de acessibilidade, por isso não precisa da permissão «desenhar sobre outras apps» (agora desligada — não faz falta). Aparece quando a acessibilidade estiver a correr.</string>
+    <string name="activate_capsule_detail_overlay_on">A cápsula desenha pelo serviço de acessibilidade, por isso não precisa da permissão «desenhar sobre outras apps» (agora ligada, mas não é usada para isto). Aparece quando a acessibilidade estiver a correr.</string>
+    <string name="activate_capsule_mode_off">A acessibilidade está a correr, mas a cápsula está desligada nas definições do próprio Django Mika.</string>
+    <string name="activate_capsule_open_settings">Abrir definições da cápsula</string>
+
+    <string name="activate_battery_purpose">Impede o Android de pôr o Django Mika a dormir em segundo plano, para as tarefas e os lembretes terminarem a tempo.</string>
+    <string name="activate_battery_detail_partly">A bateria ainda está optimizada para o Django Mika: trabalha, mas o Android pode adiá-lo ou pará-lo com a tela desligada. Toque e escolha Permitir / Não optimizar.</string>
+    <string name="activate_battery_detail_restricted">O uso em segundo plano está restringido para o Django Mika. Na página que abrir, ponha o uso de bateria sem restrições / não optimizado.</string>
+    <string name="activate_battery_emui_note">Em Huawei/Honor (EMUI) isto sozinho pode não chegar: permita também a gestão de arranque manual no item seguinte, ou o EMUI pode continuar a fechar o Django Mika.</string>
+
+    <string name="activate_emui_title">Arranque automático (EMUI)</string>
+    <string name="activate_emui_purpose">Permite ao Django Mika voltar a arrancar depois de reiniciar e continuar a correr. O EMUI bloqueia isto por defeito.</string>
+    <string name="activate_emui_detail">O Android não deixa as apps ler nem mudar isto, por isso o Django Mika não consegue verificar — não entra na contagem acima. Na Gestão de arranque, encontre o Django Mika e permita: arranque automático, arranque secundário e correr em segundo plano. Caminho manual se o botão não abrir: Definições › Bateria › Gestão de arranque (ou Apps › Gestão de arranque).</string>
+    <string name="activate_emui_button">Abrir Gestão de arranque</string>
+    <string name="activate_emui_fallback">Não foi possível abrir a Gestão de arranque neste telemóvel. Use o caminho manual escrito acima; abriram as definições da app.</string>
+
+    <string name="activate_location_title">Localização</string>
+    <string name="activate_location_purpose">Permite ao Django Mika responder «onde estou», usar a localização nas páginas web que você abrir e encontrar dispositivos Bluetooth próximos em Android antigo.</string>
+    <string name="activate_location_detail_none">Ainda não concedida. O sistema vai perguntar; escolha Precisa se quiser a localização exacta.</string>
+    <string name="activate_location_detail_coarse">Só está concedida a localização aproximada. Conceda a Precisa para a localização exacta.</string>
+    <string name="activate_location_detail_gps_off">Permissão concedida, mas a localização (GPS) do telemóvel está desligada, por isso não dá para ler a posição.</string>
+    <string name="activate_location_open_gps">Abrir definições de localização</string>
+
+    <string name="activate_mic_title">Microfone</string>
+    <string name="activate_mic_purpose">Permite falar com o Django Mika por voz (segurar para falar, chamadas de voz).</string>
+
+    <string name="activate_shell_title">Shell do telefone / ajudante</string>
+    <string name="activate_shell_body_no_wireless">Não há shell/ajudante neste Android: a Depuração sem fio só chegou no Android 11, por isso não há nada para emparelhar nem ligar aqui — não a procure nas Opções do programador. O que funciona é o controlo Legacy: o Django Mika abre apps na sua tela real e, com a acessibilidade ligada, lê e opera o que está a aparecer. Você vê cada acção, e acções sensíveis continuam a pedir confirmação primeiro.</string>
+    <string name="activate_shell_body_wireless_unused">A Depuração sem fio existe no Android 11, mas o ajudante e a tela virtual de fundo do Django Mika pedem Android 12+, por isso não é usada neste telemóvel — não emparelhe nada. O que funciona é o controlo Legacy: o Django Mika abre apps na sua tela real e, com a acessibilidade ligada, lê e opera o que está a aparecer.</string>
+    <string name="activate_shell_legacy_ready">Controlo Legacy pronto: a acessibilidade está a correr.</string>
+    <string name="activate_shell_legacy_needs_a11y">Controlo Legacy ainda não pronto: active a acessibilidade acima.</string>
+    <string name="activate_shell_body_modern_running">O ajudante integrado (shell) está ligado: o Django Mika consegue operar apps numa tela virtual de fundo.</string>
+    <string name="activate_shell_body_modern_not_running">O ajudante integrado (shell) não está ligado. O emparelhamento fica em Definições › Controlo do celular; sem ele, o Django Mika ainda abre apps e usa a acessibilidade na tela real.</string>
+    <string name="activate_shell_short_no_wireless">Shell/ajudante: não existe no Android 8–10 (sem Depuração sem fio); o controlo é Legacy, pela acessibilidade.</string>
+    <string name="activate_shell_short_wireless_unused">Shell/ajudante: o Django Mika não o usa no Android 11 (pede Android 12+); o controlo é Legacy, pela acessibilidade. Não emparelhe nada.</string>
+</resources>

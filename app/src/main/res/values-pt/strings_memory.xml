@@ -55,4 +55,9 @@
     <string name="skill_builtin_name">Já existe uma habilidade integrada com esse nome. Mude o nome e tente de novo.</string>
     <string name="skill_draft_pending">Já há um rascunho com esse nome esperando revisão. Resolva esse primeiro.</string>
     <string name="skills_teach_sub">Faça uma vez no celular e o Mika aprende como habilidade</string>
+    <string name="memory_profile">Preferências do perfil</string>
+    <string name="memory_profile_add">Adicionar preferência do perfil</string>
+    <string name="memory_profile_invalid">Uma frase, até 160 caracteres</string>
+    <string name="memory_profile_full">O perfil está cheio; exclua algumas primeiro</string>
+    <string name="memory_profile_failed">Não foi possível guardar; tente de novo mais tarde</string>
 </resources>

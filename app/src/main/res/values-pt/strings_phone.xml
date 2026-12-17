@@ -235,6 +235,6 @@
     <string name="phone_computer_hint">Quando perguntar “Permitir depuração USB?”, marque “Sempre permitir”</string>
     <string name="phone_computer_waiting">Aguardando o comando no computador…</string>
     <string name="legacy_control_title">Controlo Legacy (Android 8–11)</string>
-    <string name="legacy_control_body">Neste telemóvel o Django Mika abre apps na sua tela real e, com a acessibilidade ligada, lê e opera o que está a aparecer. Não há tela virtual de fundo nem Depuração sem fio no Android 8 — não procure emparelhamento. Passos: toque no botão acima, abra Django Mika em Acessibilidade (em alguns telemóveis em Serviços instalados), ative e permita. Vai ver cada ação na tela, e ações sensíveis continuam a pedir confirmação primeiro.</string>
+    <string name="legacy_control_body">Neste telemóvel o Django Mika abre apps na sua tela real e, com a acessibilidade ligada, lê e opera o que está a aparecer. Não há tela virtual de fundo neste Android — não procure emparelhamento. Passos: toque no botão acima, abra Django Mika em Acessibilidade (em alguns telemóveis em Serviços instalados), ative e permita. Vai ver cada ação na tela, e ações sensíveis continuam a pedir confirmação primeiro.</string>
     <string name="legacy_control_ready">Controlo Legacy pronto: apps abrem na sua tela real; a acessibilidade lê e opera</string>
 </resources>

@@ -11,6 +11,8 @@ import com.wangzan101.mika.core.learn.memory.MemoryRejected
 import com.wangzan101.mika.core.learn.memory.MemorySource
 import com.wangzan101.mika.core.learn.memory.MemoryStatus
 import com.wangzan101.mika.core.learn.memory.MemoryStore
+import com.wangzan101.mika.core.learn.memory.ProfileChange
+import com.wangzan101.mika.core.learn.memory.ProfileStore
 import com.wangzan101.mika.core.learn.knowledge.FrontMatter
 import com.wangzan101.mika.core.learn.skills.SkillDrafter
 import com.wangzan101.mika.core.learn.skills.SkillMeta
@@ -39,10 +41,14 @@ data class Row(
     val pinned: Boolean, val pending: Boolean, val replaces: String?,
 )
 
+/** 画像里的一条(称呼、所在地、语言这类稳定偏好);在记忆页可改可删。 */
+data class ProfileRow(val id: String, val text: String)
+
 /** [message] 是一次性的提示(比如「这类信息我不会记」)。 */
 data class MemoryUi(
     val query: String = "",
     val rows: List<Row> = emptyList(),
+    val profile: List<ProfileRow> = emptyList(),
     val brokenNotice: String? = null,
     val message: String? = null,
     val skills: SkillsUi = SkillsUi(),
@@ -59,6 +65,8 @@ class MemoryViewModel(
     private val clock: () -> Long = System::currentTimeMillis,
     /** 删掉了一条记忆:对话里指向它的提示也去掉。 */
     private val onForgotten: (String) -> Unit = {},
+    /** 用户画像;null = 这页不显示画像段(测试/旧入口)。 */
+    private val profile: ProfileStore? = null,
     /** 收下改过的技能时校验提到的工具名。 */
     private val toolNames: Set<String> = knownToolNames(),
     /** 跑技能脚本的工具名。 */
@@ -72,15 +80,40 @@ class MemoryViewModel(
 ) {
     private val local = MutableStateFlow(MemoryUi())
     private val skillsVersion = MutableStateFlow(0)
+    private val profileVersion = MutableStateFlow(0)
 
-    val ui: StateFlow<MemoryUi> = combine(local, store.items, brokenNotice, skillsVersion) { l, items, broken, _ ->
+    val ui: StateFlow<MemoryUi> = combine(local, store.items, brokenNotice, skillsVersion, profileVersion) { l, items, broken, _, _ ->
         val all = filtered(items, l.query)
         l.copy(
             rows = all.filter { it.status == MemoryStatus.active }.map(::row),
+            profile = profileRows(),
             brokenNotice = broken,
             skills = skillsUi(),
         )
     }.stateIn(scope, SharingStarted.Eagerly, MemoryUi())
+
+    private fun profileRows(): List<ProfileRow> =
+        profile?.let { runCatching { it.snapshot() }.getOrDefault(emptyList()) }.orEmpty()
+            .map { ProfileRow(it.id, it.text) }
+
+    /** 手写新增([id] 为 null)或改一条画像:过了返回 null,没过返回原因(框还开着)。写后读回核对在 [ProfileStore] 里。 */
+    fun saveProfile(id: String?, text: String): String? {
+        val store = profile ?: return tr(R.string.memory_profile_failed)
+        val change = runCatching { if (id == null) store.add(text) else store.editById(id, text) }.getOrNull()
+            ?: return tr(R.string.memory_profile_failed)
+        profileVersion.update { it + 1 }
+        return when ((change as? ProfileChange.Rejected)?.code) {
+            null -> null
+            "invalid_sentence" -> tr(R.string.memory_profile_invalid)
+            "profile_full" -> tr(R.string.memory_profile_full)
+            else -> tr(R.string.memory_profile_failed)
+        }
+    }
+
+    fun deleteProfile(id: String) {
+        runCatching { profile?.deleteById(id) }
+        profileVersion.update { it + 1 }
+    }
 
     fun search(q: String) = local.update { it.copy(query = q) }
     fun dismissMessage() = local.update { it.copy(message = null) }
