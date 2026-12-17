@@ -1,7 +1,7 @@
 ---
 name: memoria
 display: Memória
-description: Guardar, recuperar, corrigir e esquecer memórias do utilizador entre conversas. Usar sempre que o utilizador disser «lembra-te», «guarda isto», «não te esqueças», corrigir algo que disseste, perguntar «o que sabes de mim» ou «como sabes isso», e também sem ele pedir, quando aprenderes factos duráveis sobre ele.
+description: Guardar, recuperar, corrigir e esquecer memórias entre conversas.
 aliases: ["memória", "lembrar", "recordar", "esquecer"]
 terms: ["lembra-te", "guarda", "não te esqueças", "memória", "o que sabes de mim", "esquece"]
 ---
